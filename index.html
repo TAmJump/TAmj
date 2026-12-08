@@ -120,7 +120,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 
 /* 未来予想図 */
 .doors{overflow-y:auto;justify-content:flex-start}
-.doors-main{min-height:calc(100svh - 168px);display:flex;flex-direction:column;justify-content:center;width:100%}
+.doors-main{flex-shrink:0;min-height:calc(100svh - 168px);display:flex;flex-direction:column;justify-content:safe center;width:100%}
+.vision{flex-shrink:0}
+@media (max-width:560px){.doors{overflow:visible}.doors-main{min-height:0}}
 .tovision{align-self:center;margin-top:26px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--en);font-weight:700;font-size:11px;letter-spacing:.4em;color:var(--fg)}
 .tovision i{font-style:normal;color:var(--red);font-size:16px;letter-spacing:0}
 .vision{width:min(100%,1240px);margin:clamp(60px,9vw,120px) auto 40px}
