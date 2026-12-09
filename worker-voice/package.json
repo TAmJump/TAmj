@@ -14,7 +14,8 @@
     "secretadmin": "wrangler secret put ADMIN_SETUP_TOKEN",
     "secretlist": "wrangler secret list",
     "deploy": "wrangler deploy",
-    "setkeys": "node setkeys.mjs"
+    "setkeys": "node setkeys.mjs",
+    "dbmigrate": "wrangler d1 execute voice-db --remote --file=migrations/0002_profile_history.sql"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

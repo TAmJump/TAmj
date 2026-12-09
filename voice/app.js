@@ -60,6 +60,8 @@
     return '<div class="box"><h2>' + esc(t('login_need')) + '</h2><p>' + esc(t('login_note')) + '</p><div class="acts"><a class="pill line" href="' + loginUrl(r) + '">' + esc(t('login_btn')) + '</a></div></div>';
   }
   var OCC = '<datalist id="occ">' + '<option value="経営者・役員"><option value="管理職・責任者"><option value="事業責任者"><option value="会社員（事務）"><option value="会社員（営業）"><option value="会社員（技術・IT）"><option value="公務員"><option value="医師"><option value="歯科医師"><option value="看護師"><option value="准看護師"><option value="薬剤師"><option value="救急救命士"><option value="リハビリ職（PT・OT・ST）"><option value="介護職"><option value="ケアマネジャー"><option value="相談員・ソーシャルワーカー"><option value="医療事務"><option value="保育士・教員"><option value="士業（弁護士・税理士など）"><option value="販売・接客"><option value="飲食"><option value="製造"><option value="建設"><option value="運輸・物流"><option value="清掃・警備"><option value="自営業"><option value="パート・アルバイト"><option value="学生"><option value="その他">' + '</datalist>';
+  var FIELD = { nickname: 'f_nickname', age_band: 'f_age', gender: 'f_gender', nationality: 'f_nationality', prefecture: 'f_pref', municipality: 'f_muni', live_nerima: 'f_elig', work_nerima: 'f_elig', work_status: 'f_ws', affiliations: 'f_aff', locale: 'f_locale' };
+  function fmtDate(s, time) { if (!s) return '—'; var d = new Date(s); if (isNaN(d)) return s; var p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + (time ? ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) : ''); }
   function opt(list, prefix, cur) { return '<option value="">' + esc(t('select')) + '</option>' + list.map(function (v) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + esc(t(prefix + v)) + '</option>'; }).join(''); }
   function seg(name, list, prefix, cur) { return '<div class="seg" role="radiogroup">' + list.map(function (v) { return '<label><input type="radio" name="' + name + '" value="' + v + '"' + (v === cur ? ' checked' : '') + ' required><span>' + esc(t(prefix + v)) + '</span></label>'; }).join('') + '</div>'; }
   function lbl(k, req) { return '<label class="t" ><span>' + esc(t(k)) + '</span><i class="' + (req ? 'r' : '') + '">' + esc(t(req ? 'req' : 'opt')) + '</i></label>'; }
@@ -74,6 +76,7 @@
       var locales = LANGS.map(function (l) { return l[0]; });
       app().innerHTML =
         '<p class="lead">' + esc(t('p_intro')) + '</p>' +
+        (first ? '' : '<dl class="pdates"><div><dt>' + esc(t('p_registered')) + '</dt><dd>' + esc(fmtDate(m.registered_at)) + '</dd></div><div><dt>' + esc(t('p_updated')) + '</dt><dd>' + esc(fmtDate(m.profile_updated_at)) + '</dd></div></dl>') +
         '<form id="pf" novalidate>' +
         '<div class="f">' + lbl('f_nickname', 1) + '<input type="text" name="nickname" maxlength="30" required value="' + esc(m.nickname) + '"></div>' +
         '<div class="grid2"><div class="f">' + lbl('f_age', 1) + '<select name="age_band" required><option value="">' + esc(t('select')) + '</option>' + ages.map(function (a) { return '<option value="' + a + '"' + (a === m.age_band ? ' selected' : '') + '>' + esc(t('age_' + a)) + '</option>'; }).join('') + '<option value="na"' + (m.age_band === 'na' ? ' selected' : '') + '>' + esc(t('na')) + '</option></select></div>' +
@@ -87,6 +90,7 @@
         '<div class="f">' + lbl('f_locale', 1) + '<select name="locale" required>' + locales.map(function (l, i) { return '<option value="' + l + '"' + (l === (m.locale || LANG) ? ' selected' : '') + '>' + LANGS[i][1] + '</option>'; }).join('') + '<option value="other"' + (m.locale === 'other' ? ' selected' : '') + '>Other</option></select></div>' +
         (first ? '<div class="f agree"><label><input type="checkbox" name="agree_privacy"><span><a href="' + BASE + 'privacy.html" target="_blank">' + esc(t('privacy')) + '</a> — ' + esc(t('agree_p')) + '</span></label><label style="margin-top:8px"><input type="checkbox" name="agree_terms"><span><a href="' + BASE + 'terms.html" target="_blank">' + esc(t('terms')) + '</a> — ' + esc(t('agree_t')) + '</span></label></div>' : '') +
         '<div class="acts"><button class="pill" type="submit">' + esc(t('save')) + '</button></div><p class="msg" id="pmsg" role="status"></p></form>' +
+        (first || !(m.history || []).length ? '' : '<h2 class="hh">' + esc(t('p_history')) + '</h2><div class="list">' + m.history.map(function (h) { return '<div class="it"><small>' + esc(fmtDate(h.at, true)) + '</small><span>' + h.fields.map(function (k) { return esc(t(FIELD[k] || k)); }).filter(function (x, i, arr) { return arr.indexOf(x) === i; }).join('・') + '</span><span class="tag' + (h.kind === 'create' ? ' on' : '') + '">' + esc(t('h_' + h.kind)) + '</span></div>'; }).join('') + '</div>') +
         (first ? '' : '<div class="acts" style="margin-top:48px;border-top:1px solid var(--line);padding-top:24px"><button class="pill ghost sm" id="wd" type="button">' + esc(t('withdraw')) + '</button></div>');
       var f = $('#pf');
       var affs = (m.affiliations && m.affiliations.length) ? m.affiliations : [{ employer: '', municipality: '', occupation: '' }];
@@ -117,7 +121,7 @@
         api('/api/profile', { method: 'POST', body: b }).then(function () {
           if (b.locale !== LANG && D[b.locale]) setLang(b.locale);
           if (first && sessionStorage.getItem('evm-next') === 'submit') { sessionStorage.removeItem('evm-next'); location.href = BASE + 'submit/'; return; }
-          msg.textContent = t('saved'); if (first) setTimeout(profile, 600);
+          msg.textContent = t('saved'); setTimeout(profile, 700);
         }).catch(function (e) { msg.className = 'msg err'; msg.textContent = errText(e); });
       };
       var wd = $('#wd');

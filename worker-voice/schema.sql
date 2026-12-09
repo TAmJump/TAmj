@@ -65,3 +65,9 @@ CREATE TABLE IF NOT EXISTS audit_logs(
 CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS rate(k TEXT PRIMARY KEY, n INTEGER, window_start INTEGER);
 INSERT OR IGNORE INTO settings(k,v) VALUES('receipt_open','0');
+-- プロフィールの登録・変更履歴（内容は暗号化して保存）
+CREATE TABLE IF NOT EXISTS profile_history(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  member_id TEXT NOT NULL, kind TEXT, fields TEXT, snapshot_enc TEXT, changed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_profile_history_member ON profile_history(member_id, changed_at);

@@ -244,8 +244,15 @@ async function api(req, env, url, ctx) {
 
 function clearCookie(res) { const h = new Headers(res.headers); h.append('Set-Cookie', cookie('', 0)); return new Response(res.body, { status: res.status, headers: h }); }
 
+async function profileDates(env, id) {
+  const h = (await env.DB.prepare('SELECT kind, fields, changed_at FROM profile_history WHERE member_id=? ORDER BY id DESC LIMIT 50').bind(id).all()).results;
+  const firstCons = await env.DB.prepare('SELECT MIN(accepted_at) t FROM consents WHERE member_id=?').bind(id).first();
+  const reg = h.filter(x => x.kind === 'create').map(x => x.changed_at).sort()[0] || (firstCons && firstCons.t) || '';
+  return { registered_at: reg, profile_updated_at: h.length ? h[0].changed_at : reg, history: h.map(x => ({ kind: x.kind, fields: x.fields ? x.fields.split(',') : [], at: x.changed_at })) };
+}
 async function meView(env, s) {
   return {
+    ...(await profileDates(env, s.id)),
     status: s.status, nickname: s.nickname || '', age_band: s.age_band || '', nationality: s.nationality || '', gender: s.gender || '',
     prefecture: s.prefecture || '', municipality: s.municipality || '', live_nerima: !!s.live_nerima, work_nerima: !!s.work_nerima,
     work_status: s.work_status || '', affiliations: affsOf(await open(env, s.employer_enc), s), work_municipality: s.work_municipality || '', occupation: s.occupation || '',
@@ -279,8 +286,15 @@ async function saveProfile(req, env, s) {
   v.employer = affs.length ? JSON.stringify(affs) : '';
   v.work_municipality = affs.map(a => a.municipality).join(' / ');
   v.occupation = affs.map(a => a.occupation).join(' / ');
+  // 変更履歴：前回の内容と比べて変わった項目名と、保存後の内容（暗号化）を残す
+  const prevAffs = affsOf(await open(env, s.employer_enc), s);
+  const prev = { nickname: s.nickname || '', age_band: s.age_band || '', gender: s.gender || '', nationality: s.nationality || '', prefecture: s.prefecture || '', municipality: s.municipality || '', live_nerima: s.live_nerima ? 1 : 0, work_nerima: s.work_nerima ? 1 : 0, work_status: s.work_status || '', affiliations: JSON.stringify(prevAffs), locale: s.locale || 'ja' };
+  const next = { nickname: v.nickname, age_band: v.age_band, gender: v.gender, nationality: v.nationality, prefecture: v.prefecture, municipality: v.municipality, live_nerima: v.live_nerima, work_nerima: v.work_nerima, work_status: v.work_status, affiliations: JSON.stringify(affs), locale: v.locale };
+  const changed = first ? Object.keys(next) : Object.keys(next).filter(k => String(prev[k]) !== String(next[k]));
+  if (!first && !changed.length) return json({ ok: true, unchanged: true });
   const stmts = [env.DB.prepare(`UPDATE members SET nickname=?, age_band=?, nationality=?, gender=?, prefecture=?, municipality=?, live_nerima=?, work_nerima=?, work_status=?, employer_enc=?, work_municipality=?, occupation=?, locale=?, status='active', updated_at=? WHERE id=?`)
     .bind(v.nickname, v.age_band, v.nationality, v.gender, v.prefecture, v.municipality, v.live_nerima, v.work_nerima, v.work_status, await seal(env, v.employer), v.work_municipality, v.occupation, v.locale, iso(), s.id)];
+  stmts.push(env.DB.prepare('INSERT INTO profile_history(member_id, kind, fields, snapshot_enc, changed_at) VALUES(?,?,?,?,?)').bind(s.id, first ? 'create' : 'update', changed.join(','), await seal(env, JSON.stringify({ ...next, affiliations: affs })), iso()));
   if (b.agree_privacy && b.agree_terms) stmts.push(env.DB.prepare('INSERT INTO consents(member_id, privacy_version, terms_version, locale, accepted_at) VALUES(?,?,?,?,?)').bind(s.id, PRIVACY_VERSION, TERMS_VERSION, v.locale, iso()));
   await env.DB.batch(stmts);
   return json({ ok: true });
@@ -443,7 +457,9 @@ async function admin(req, env, url, s) {
     await audit(env, actor, 'member.view', id);
     const cons = await all('SELECT privacy_version, terms_version, locale, accepted_at FROM consents WHERE member_id=? ORDER BY accepted_at DESC', id);
     delete r.sub_hash; r.affiliations = affsOf(await open(env, r.employer_enc), r); delete r.employer_enc;
-    return json({ member: r, consents: cons, submissions: await all('SELECT id, receipt_no, title, status, created_at FROM submissions WHERE member_id=? ORDER BY created_at DESC', id) });
+    const hist = await Promise.all((await all('SELECT kind, fields, snapshot_enc, changed_at FROM profile_history WHERE member_id=? ORDER BY id DESC LIMIT 100', id)).map(async x => ({ kind: x.kind, fields: x.fields ? x.fields.split(',') : [], at: x.changed_at, snapshot: JSON.parse((await open(env, x.snapshot_enc)) || '{}') })));
+    const dates = await profileDates(env, id);
+    return json({ member: { ...r, registered_at: dates.registered_at, profile_updated_at: dates.profile_updated_at }, history: hist, consents: cons, submissions: await all('SELECT id, receipt_no, title, status, created_at FROM submissions WHERE member_id=? ORDER BY created_at DESC', id) });
   }
   if (res === 'testers' && M === 'POST') { const b = await body(req, 2000); await setSetting(env, 'testers', (b.ids || []).filter(x => /^[0-9a-f-]{36}$/.test(x)).join(',')); await audit(env, actor, 'testers.set', ''); return json({ ok: true }); }
 
@@ -522,6 +538,7 @@ async function admin(req, env, url, s) {
     const st = [
       DB.prepare("UPDATE members SET nickname=NULL, age_band=NULL, nationality=NULL, gender=NULL, prefecture=NULL, municipality=NULL, employer_enc=NULL, work_municipality=NULL, occupation=NULL, sub_hash=?, status='withdrawn', updated_at=? WHERE id=?").bind('deleted:' + r.member_id, iso(), r.member_id),
       DB.prepare('DELETE FROM sessions WHERE member_id=?').bind(r.member_id),
+      DB.prepare('DELETE FROM profile_history WHERE member_id=?').bind(r.member_id),
       DB.prepare("UPDATE privacy_requests SET status='done', completed_at=? WHERE id=?").bind(iso(), id),
     ];
     if (b.delete_submissions) st.push(DB.prepare('DELETE FROM submissions WHERE member_id=?').bind(r.member_id));

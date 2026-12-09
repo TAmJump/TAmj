@@ -19,8 +19,9 @@
     state: { draft: '下書き', published: '公開' },
     ckind: { system: 'システム', privacy: '個人情報', rights: '開示・訂正・削除', other: 'その他' }
   };
+  var HL = { nickname: 'ニックネーム', age_band: '年代', gender: '性別', nationality: '国籍', prefecture: '都道府県', municipality: '区市町村', live_nerima: '練馬区在住', work_nerima: '練馬区在勤', work_status: '就業状況', affiliations: '勤務先・所属', locale: '言語' };
   function sel(name, map, cur, blank) { return '<select name="' + name + '">' + (blank ? '<option value="">' + blank + '</option>' : '') + Object.keys(map).map(function (k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + map[k] + '</option>'; }).join('') + '</select>'; }
-  function d(s) { return esc((s || '').replace('T', ' ').slice(0, 16)); }
+  function d(s) { if (!s) return ''; var x = new Date(s); if (isNaN(x) || !/T/.test(s)) return esc(s); var p = function (n) { return (n < 10 ? '0' : '') + n; }; return x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate()) + ' ' + p(x.getHours()) + ':' + p(x.getMinutes()); }
 
   /* ---- 入口：ログイン → 管理者登録 → MFA ---- */
   function gate() {
@@ -124,8 +125,9 @@
   }
   function member(P, id) {
     api('/members/' + id).then(function (j) {
-      var m = j.member, rows = [['ニックネーム', m.nickname], ['年代', m.age_band], ['性別', m.gender], ['国籍', m.nationality], ['都道府県', m.prefecture], ['区市町村', m.municipality], ['練馬区在住', m.live_nerima ? 'はい' : '—'], ['練馬区在勤', m.work_nerima ? 'はい' : '—'], ['就業状況', m.work_status], ].concat((m.affiliations || []).map(function (a, i) { return ['勤務先・所属 ' + (i + 1), a.employer + '｜' + a.municipality + '｜' + a.occupation]; })).concat([['言語', m.locale], ['状態', m.status], ['登録日', d(m.created_at)]]);
+      var m = j.member, rows = [['ニックネーム', m.nickname], ['年代', m.age_band], ['性別', m.gender], ['国籍', m.nationality], ['都道府県', m.prefecture], ['区市町村', m.municipality], ['練馬区在住', m.live_nerima ? 'はい' : '—'], ['練馬区在勤', m.work_nerima ? 'はい' : '—'], ['就業状況', m.work_status], ].concat((m.affiliations || []).map(function (a, i) { return ['勤務先・所属 ' + (i + 1), a.employer + '｜' + a.municipality + '｜' + a.occupation]; })).concat([['言語', m.locale], ['状態', m.status], ['登録日', d(m.registered_at)], ['最終更新日', d(m.profile_updated_at)], ['初回ログイン', d(m.created_at)]]);
       P.innerHTML = '<button class="pill ghost sm" id="bk" type="button">← 一覧へ</button><div class="box"><h2>会員情報</h2><dl class="confirm">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1] || '—') + '</dd></div>'; }).join('') + '</dl></div>' +
+        '<div class="box"><h2>変更履歴</h2>' + ((j.history || []).map(function (h) { var sn = h.snapshot || {}; return '<p><b>' + d(h.at) + '</b>｜' + (h.kind === 'create' ? '登録' : '変更') + '<br>' + h.fields.map(function (k) { var v = sn[k]; if (k === 'affiliations') v = (v || []).map(function (a) { return a.employer + '・' + a.municipality + '・' + a.occupation; }).join(' ／ '); if (k === 'live_nerima' || k === 'work_nerima') v = v ? 'はい' : 'いいえ'; return esc((HL[k] || k) + '：' + (v == null || v === '' ? '—' : v)); }).join('<br>') + '</p>'; }).join('') || '<p>—</p>') + '</div>' +
         '<div class="box"><h2>同意の記録</h2>' + (j.consents.map(function (c) { return '<p>' + d(c.accepted_at) + '｜プライバシー ' + esc(c.privacy_version) + '｜規約 ' + esc(c.terms_version) + '｜' + esc(c.locale) + '</p>'; }).join('') || '<p>—</p>') + '</div>' +
         '<div class="box"><h2>投稿</h2>' + (j.submissions.map(function (s) { return '<p>' + esc(s.receipt_no) + '｜' + esc(s.title) + '｜' + esc(L.status[s.status]) + '</p>'; }).join('') || '<p>—</p>') + '</div>';
       $('#bk').onclick = function () { go('members'); };
