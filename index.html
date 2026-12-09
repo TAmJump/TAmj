@@ -118,6 +118,25 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
   .visual{width:100vw;height:72vh;aspect-ratio:auto;max-height:none}
 }
 
+
+/* PROJECT（EVERY VOICE MATTERS.） */
+.pj-head{width:min(100%,1240px);margin:44px auto 14px;display:flex;justify-content:space-between;align-items:end;gap:16px}
+.pj-head h3{margin:0;font-family:var(--en);font-weight:800;font-size:clamp(24px,3vw,36px);line-height:1;letter-spacing:-.02em}
+.pj-head h3 span{color:#ff4900}
+.pj-head p{margin:0;font-size:12.5px;color:var(--muted);letter-spacing:.06em}
+.pj{width:min(100%,1240px);margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(16px,3vw,40px);background:#ff4900;color:#171717;padding:clamp(18px,2.4vw,28px) clamp(18px,3vw,36px);border-top:4px solid #171717;text-decoration:none;transition:transform .3s}
+.pj:hover{transform:translateY(-3px)}
+.pj-mouth img{width:clamp(84px,11vw,150px);height:auto;display:block}
+.pj-body{display:flex;flex-direction:column;min-width:0}
+.pj .no{font-family:var(--en);font-weight:700;font-size:12px;letter-spacing:.14em}
+.pj-en{font-family:var(--en);font-weight:900;font-size:clamp(26px,3.6vw,48px);line-height:1;letter-spacing:-.035em;margin:6px 0 8px}
+.pj-en b{color:#fff}
+.pj .jp{font-size:14px;font-weight:700}
+.pj .desc{font-size:13px;line-height:1.8;margin-top:4px;opacity:.85}
+.pj .go{display:flex;align-items:center;gap:14px;font-family:var(--en);font-weight:800;font-size:12px;letter-spacing:.16em}
+.pj .go i{display:grid;place-items:center;width:44px;height:44px;border:2px solid #171717;border-radius:50%;font-style:normal;font-size:16px;letter-spacing:0;transition:background .3s,color .3s}
+.pj:hover .go i{background:#171717;color:#ff4900}
+@media (max-width:560px){.pj{grid-template-columns:auto minmax(0,1fr)}.pj .go{grid-column:1/-1;justify-content:space-between}.pj-head{flex-direction:column;align-items:flex-start;gap:4px}}
 /* 未来予想図 */
 .doors{overflow-y:auto;justify-content:flex-start}
 .doors-main{flex-shrink:0;min-height:calc(100svh - 168px);display:flex;flex-direction:column;justify-content:safe center;width:100%}
@@ -198,6 +217,17 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
         <span class="go">COMING SOON<i>&rarr;</i></span>
       </div>
     </div>
+    <div class="pj-head"><h3>PROJECT<span>.</span></h3><p>グループから独立した練馬区プロジェクト</p></div>
+    <a class="pj" href="voice/">
+      <span class="pj-mouth"><img src="voice/img/mouth.png" alt="" width="614" height="422"></span>
+      <span class="pj-body">
+        <span class="no">05</span>
+        <span class="pj-en">EVERY VOICE <b>MATTERS.</b></span>
+        <span class="jp">すべての声に価値がある。</span>
+        <span class="desc">練馬区で暮らす人・働く人の意見と提案を集め、企業・医療機関・介護事業所の改善につなげる。</span>
+      </span>
+      <span class="go">VISIT<i>&rarr;</i></span>
+    </a>
     <a class="tovision" href="#vision">VISION<i>&darr;</i></a>
     </div>
     <section class="vision" id="vision" aria-label="未来予想図">

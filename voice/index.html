@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EVERY VOICE MATTERS. | すべての声に価値がある。練馬区プロジェクト</title>
+<meta name="description" content="練馬区で暮らす人・働く人の意見と提案を集め、企業・医療機関・介護事業所などの改善につなげる練馬区プロジェクト。登録・投稿無料、実名不要。">
+<meta property="og:title" content="EVERY VOICE MATTERS. | すべての声に価値がある。">
+<meta property="og:description" content="練馬区で暮らす人・働く人の意見と提案を、地域の改善へ。">
+<meta property="og:image" content="https://115en.com/voice/img/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ff4900">
+<link rel="icon" href="img/mouth.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+:root{--o:#ff4900;--ink:#171717;--white:#fff;--muted:#555;--line:#e6e2dc;--side:max(20px,5vw);--en:"Montserrat","Helvetica Neue",Arial,sans-serif;--jp:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.9 var(--jp);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{max-width:100%;height:auto;display:block}
+.inner{width:min(100% - 2*var(--side),1120px);margin:0 auto}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:8px 12px;z-index:20}
+
+/* header */
+header{position:sticky;top:0;z-index:10;background:var(--o);border-bottom:1px solid rgba(23,23,23,.16)}
+header .inner{display:flex;justify-content:space-between;align-items:center;height:60px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--en);font-weight:900;font-size:15px;letter-spacing:-.01em;line-height:1}
+.brand img{width:34px}
+.brand b{color:#fff}
+.hnav{display:flex;align-items:center;gap:18px;font-family:var(--en);font-weight:800;font-size:12px;letter-spacing:.14em}
+.hnav a{text-decoration:none}
+.line-btn{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:13px;letter-spacing:.04em;padding:10px 16px;border-radius:999px}
+.line-btn:hover{background:#fff;color:var(--ink)}
+
+/* hero */
+.hero{background:var(--o);overflow:hidden;position:relative}
+.hero .inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,64px);min-height:calc(100svh - 60px);padding-block:clamp(40px,6vw,80px)}
+.hero .eye{margin:0 0 18px;font-family:var(--en);font-weight:800;font-size:clamp(12px,1.2vw,14px);letter-spacing:.24em}
+.hero h1{margin:0;font-family:var(--en);font-weight:900;font-size:clamp(52px,7.4vw,118px);line-height:.88;letter-spacing:-.045em}
+.hero h1 span{display:block;color:#fff}
+.hero .ja{margin:clamp(18px,2.4vw,30px) 0 0;font-weight:900;font-size:clamp(22px,3vw,38px);letter-spacing:.02em}
+.hero .tag{display:inline-block;margin-top:18px;border:2px solid var(--ink);padding:6px 14px;font-weight:700;font-size:14px;letter-spacing:.1em}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(22px,3vw,36px)}
+.hero .status{font-family:var(--en);font-weight:800;font-size:12px;letter-spacing:.18em;align-self:center}
+.mouth{position:relative}
+.mouth img{width:100%;max-width:620px;margin-left:auto;animation:talk 3.2s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes talk{0%,100%{transform:scale(1)}8%{transform:scale(1.035)}14%{transform:scale(.99)}20%{transform:scale(1.02)}26%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.mouth img{animation:none}}
+.pulse{display:block;width:100%;height:60px;color:#fff;margin-top:-6px}
+
+/* section heads */
+.sec{padding-block:clamp(64px,9vw,120px)}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 40px;align-items:end;margin-bottom:40px}
+.head h2{margin:0;font-family:var(--en);font-weight:900;font-size:clamp(36px,5.6vw,72px);line-height:1;letter-spacing:-.03em}
+.head h2 small{display:block;font-family:var(--jp);font-weight:700;font-size:13px;letter-spacing:.16em;color:var(--muted);margin-top:10px}
+.head p{margin:0;max-width:34em}
+.head::after{content:"";grid-column:1/-1;height:40px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 40'%3E%3Cpolyline points='0,24.5 52,24.5 62,4 76,38 86,14 94,24.5 140,24.5' fill='none' stroke='%23ff4900' stroke-width='3'/%3E%3C/svg%3E") no-repeat 0 0/140px 40px,linear-gradient(#ff4900,#ff4900) no-repeat 140px 23px/calc(100% - 140px) 3px}
+
+/* about */
+.about .lead{font-weight:900;font-size:clamp(24px,3.4vw,44px);line-height:1.45;letter-spacing:-.01em;margin:0;max-width:20em}
+.about .lead em{font-style:normal;background:linear-gradient(transparent 62%,rgba(255,73,0,.35) 62%)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:48px;border-top:2px solid var(--ink)}
+.flow div{padding:20px 18px 6px 0;border-right:1px solid var(--line)}
+.flow div+div{padding-left:18px}
+.flow div:last-child{border-right:0}
+.flow b{display:block;font-family:var(--en);font-weight:900;font-size:13px;letter-spacing:.16em;color:var(--o)}
+.flow strong{display:block;font-size:18px;margin-top:6px}
+.flow span{display:block;font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.8}
+
+/* conditions band */
+.band{background:var(--o)}
+.band .head h2 small{color:rgba(23,23,23,.72)}
+.band .head::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 40'%3E%3Cpolyline points='0,24.5 52,24.5 62,4 76,38 86,14 94,24.5 140,24.5' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3C/svg%3E") no-repeat 0 0/140px 40px,linear-gradient(#fff,#fff) no-repeat 140px 23px/calc(100% - 140px) 3px}
+.conds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.conds div{background:#fff;border:2px solid var(--ink);padding:24px 20px;box-shadow:8px 8px 0 var(--ink)}
+.conds small{display:block;font-family:var(--en);font-weight:900;font-size:12px;letter-spacing:.18em;color:var(--o)}
+.conds b{display:block;font-weight:900;font-size:clamp(20px,2.2vw,26px);line-height:1.35;margin-top:8px}
+.conds span{display:block;font-size:13px;color:var(--muted);margin-top:8px;line-height:1.8}
+
+/* menu */
+.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);border-left:1px solid var(--line)}
+.menu a,.menu div{position:relative;display:flex;flex-direction:column;gap:6px;padding:28px 24px 26px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-decoration:none;min-height:190px}
+.menu svg{width:40px;height:40px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.menu b{font-family:var(--en);font-weight:900;font-size:clamp(22px,2.6vw,32px);letter-spacing:-.01em;line-height:1;margin-top:10px}
+.menu span{font-weight:700;font-size:14px}
+.menu em{margin-top:auto;font-style:normal;font-family:var(--en);font-weight:800;font-size:11.5px;letter-spacing:.18em;color:var(--o)}
+.menu .soon em{color:#9a9a9a}
+.menu a{transition:background .25s,color .25s}
+.menu a:hover{background:var(--o)}
+.menu a:hover em{color:var(--ink)}
+
+/* banner */
+.banner{background:var(--o);padding-block:clamp(40px,6vw,72px)}
+.banner figure{margin:0;position:relative}
+.banner img{border:3px solid var(--ink);box-shadow:14px 14px 0 #fff;width:100%}
+
+/* notes */
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.notes div{padding:24px 24px 26px 0;border-bottom:1px solid var(--line)}
+.notes div:nth-child(2n){padding-left:24px;border-left:1px solid var(--line)}
+.notes b{display:block;font-size:17px;font-weight:900}
+.notes p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.notes .warn b{color:var(--o)}
+
+/* operator */
+.op{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink)}
+.op div{padding:22px 20px 24px 0;border-right:1px solid var(--line)}
+.op div+div{padding-left:20px}
+.op div:last-child{border-right:0}
+.op small{display:block;font-family:var(--en);font-weight:800;font-size:11.5px;letter-spacing:.18em;color:var(--muted)}
+.op b{display:block;font-size:18px;margin-top:6px}
+
+footer{border-top:4px solid var(--o);padding:36px 0 48px}
+footer .inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 32px;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px}
+footer nav a{text-decoration:none;border-bottom:1px solid var(--line)}
+footer small{font-family:var(--en);font-weight:700;font-size:11.5px;letter-spacing:.12em;color:var(--muted)}
+
+@media (max-width:860px){
+  .hero .inner{grid-template-columns:1fr;min-height:0}
+  .mouth{order:-1}
+  .mouth img{max-width:420px;margin:0 auto}
+  .head{grid-template-columns:1fr}
+  .flow,.conds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow div{padding:18px 14px 8px 0}
+  .flow div:nth-child(3){padding-left:0}
+  .flow div:nth-child(2n){border-right:0}
+  .menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .menu a,.menu div{min-height:150px;padding:22px 16px}
+  .notes,.op{grid-template-columns:1fr}
+  .notes div,.notes div:nth-child(2n){padding:18px 0;border-left:0}
+  .op div,.op div+div{padding:16px 0;border-right:0;border-bottom:1px solid var(--line)}
+}
+@media (max-width:520px){
+  .hnav .t{display:none}
+  .line-btn{padding:8px 12px;font-size:12px}
+  .brand{font-size:13px}.brand img{width:28px}
+  .conds{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<header>
+  <div class="inner">
+    <a class="brand" href="#top" aria-label="EVERY VOICE MATTERS. トップへ"><img src="img/mouth.png" alt="" width="614" height="422"><span>EVERY VOICE <b>MATTERS.</b></span></a>
+    <nav class="hnav" aria-label="メニュー">
+      <a class="t" href="https://115en.com/">115en</a>
+      <a class="line-btn" href="https://line.me/R/ti/p/@679tojcs" target="_blank" rel="noopener">LINEで友だち追加</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="inner">
+      <div>
+        <p class="eye">NERIMA PROJECT — by 115en</p>
+        <h1>EVERY VOICE<span>MATTERS.</span></h1>
+        <p class="ja">すべての声に価値がある。</p>
+        <span class="tag">練馬区プロジェクト｜ご意見・ご提案窓口</span>
+        <div class="acts">
+          <a class="line-btn" href="https://line.me/R/ti/p/@679tojcs" target="_blank" rel="noopener">LINEで友だち追加</a>
+          <span class="status">受付開始の準備中</span>
+        </div>
+      </div>
+      <div class="mouth"><img src="img/mouth.png" alt="声を発する口と心拍線のシンボル" width="614" height="422"></div>
+    </div>
+    <svg class="pulse" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,36 560,36 580,36 600,6 626,56 646,20 662,36 1200,36" fill="none" stroke="currentColor" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>
+  </section>
+
+  <section class="sec about" id="about">
+    <div class="inner">
+      <div class="head"><h2>ABOUT<small>このプロジェクトについて</small></h2><p>練馬区で暮らす人・働く人の意見と提案を集め、企業・医療機関・介護事業所などの改善につなげる取り組み。</p></div>
+      <p class="lead">声を集めて終わりにしない。<br><em>改善の提案と、その後の変化</em>まで見える形に。</p>
+      <div class="flow">
+        <div><b>01</b><strong>声を届ける</strong><span>LINEから意見・提案を投稿。良い取り組みや新しいアイデアも歓迎。</span></div>
+        <div><b>02</b><strong>まとめる</strong><span>個人が特定できない形に整理し、分野ごとに課題をまとめる。</span></div>
+        <div><b>03</b><strong>提案する</strong><span>企業・医療機関・介護事業所などへ、改善の提案として届ける。</span></div>
+        <div><b>04</b><strong>報告する</strong><span>毎月のレポートで、集まった声と提案、その後の変化を公開。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band" id="join">
+    <div class="inner">
+      <div class="head"><h2>JOIN<small>参加できる方</small></h2></div>
+      <div class="conds">
+        <div><small>AREA</small><b>練馬区に<br>住んでいる・働いている</b><span>在住・在勤のどちらかでOK。</span></div>
+        <div><small>ANYONE</small><b>国籍は<br>問いません</b><span>日本語以外の言語にも対応予定。</span></div>
+        <div><small>FREE</small><b>登録・投稿<br>無料</b><span>費用は一切かかりません。</span></div>
+        <div><small>NICKNAME</small><b>実名は<br>不要</b><span>イニシャル・ニックネームで参加できます。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="menu">
+    <div class="inner">
+      <div class="head"><h2>MENU<small>メニュー</small></h2><p>LINEのメニューと同じ6つの入口。順次公開。</p></div>
+      <div class="menu">
+        <div class="soon"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><b>VOICE</b><span>意見・提案</span><em>COMING SOON</em></div>
+        <div class="soon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 17v-3M12 17v-6M15 17v-4"/></svg><b>REPORT</b><span>月次報告</span><em>COMING SOON</em></div>
+        <div class="soon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 15l4-4 3 3 5-5"/></svg><b>ACTIVITY</b><span>活動実績</span><em>COMING SOON</em></div>
+        <a href="https://115en.com/"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><b>WEBSITE</b><span>公式サイト</span><em>115en.com &rarr;</em></a>
+        <div class="soon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><b>PROFILE</b><span>登録情報</span><em>COMING SOON</em></div>
+        <div class="soon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><b>CONTACT</b><span>お問い合わせ</span><em>COMING SOON</em></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="banner" aria-label="練馬区プロジェクトのポスター">
+    <div class="inner"><figure><img src="img/banner.jpg" alt="一人ひとりの声を、地域の力に。EVERY VOICE MATTERS. ご意見・ご提案窓口 練馬区プロジェクト" width="1600" height="533" loading="lazy"></figure></div>
+  </section>
+
+  <section class="sec" id="rules">
+    <div class="inner">
+      <div class="head"><h2>RULES<small>大切なこと</small></h2></div>
+      <div class="notes">
+        <div><b>個別の返信はしていません</b><p>いただいた声は、毎月のレポートでまとめてお返しします。</p></div>
+        <div><b>投稿の原文を読むのは運営責任者だけ</b><p>公開するのは、個人が特定できない形にまとめた内容だけです。</p></div>
+        <div><b>実名・患者情報は書かないでください</b><p>第三者の実名・住所・診療内容などは投稿しないでください。</p></div>
+        <div class="warn"><b>緊急の相談窓口ではありません</b><p>急な病気やけが、事件・事故は 119番・110番へ。救急対応・法的な代理・通報の代行は行いません。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="operator" style="padding-top:0">
+    <div class="inner">
+      <div class="head"><h2>OPERATOR<small>運営</small></h2></div>
+      <div class="op">
+        <div><small>OPERATOR</small><b>運営責任者 OSHITA JIN</b></div>
+        <div><small>AREA</small><b>活動地域 練馬区</b></div>
+        <div><small>NOTE</small><b>来訪窓口はありません</b></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <nav aria-label="フッター">
+      <a href="privacy.html">プライバシーポリシー</a>
+      <a href="terms.html">利用規約</a>
+      <a href="https://115en.com/">115en TOP</a>
+    </nav>
+    <small>&copy; 2026 EVERY VOICE MATTERS. by 115en</small>
+  </div>
+</footer>
+</body>
+</html>
