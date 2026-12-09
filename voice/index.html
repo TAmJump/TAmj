@@ -89,6 +89,8 @@ header .inner{display:flex;justify-content:space-between;align-items:center;heig
 .menu span{font-weight:700;font-size:14px}
 .menu em{margin-top:auto;font-style:normal;font-family:var(--en);font-weight:800;font-size:11.5px;letter-spacing:.18em;color:var(--o)}
 .menu .soon em{color:#9a9a9a}
+.login-btn{display:inline-flex;align-items:center;padding:12px 22px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-weight:900;font-size:14px;text-decoration:none;color:var(--ink)}
+.login-btn:hover{background:var(--ink);color:#fff}
 .menu a{transition:background .25s,color .25s}
 .menu a:hover{background:var(--o)}
 .menu a:hover em{color:var(--ink)}
@@ -165,7 +167,8 @@ footer small{font-family:var(--en);font-weight:700;font-size:11.5px;letter-spaci
         <span class="tag">練馬区プロジェクト｜ご意見・ご提案窓口</span>
         <div class="acts">
           <a class="line-btn" href="https://line.me/R/ti/p/@679tojcs" target="_blank" rel="noopener">LINEで友だち追加</a>
-          <span class="status">受付開始の準備中</span>
+          <a class="login-btn" href="profile/">登録・ログイン</a>
+          <span class="status" id="rstat">受付開始の準備中</span>
         </div>
       </div>
       <div class="mouth"><img src="img/mouth.png" alt="声を発する口と心拍線のシンボル" width="614" height="422"></div>
@@ -191,7 +194,7 @@ footer small{font-family:var(--en);font-weight:700;font-size:11.5px;letter-spaci
       <div class="head"><h2>JOIN<small>参加できる方</small></h2></div>
       <div class="conds">
         <div><small>AREA</small><b>練馬区に<br>住んでいる・働いている</b><span>在住・在勤のどちらかでOK。</span></div>
-        <div><small>ANYONE</small><b>国籍は<br>問いません</b><span>日本語以外の言語にも対応予定。</span></div>
+        <div><small>ANYONE</small><b>国籍は<br>問いません</b><span>10言語に対応。ほかの母国語でも投稿できます。</span></div>
         <div><small>FREE</small><b>登録・投稿<br>無料</b><span>費用は一切かかりません。</span></div>
         <div><small>NICKNAME</small><b>実名は<br>不要</b><span>イニシャル・ニックネームで参加できます。</span></div>
       </div>
@@ -200,14 +203,14 @@ footer small{font-family:var(--en);font-weight:700;font-size:11.5px;letter-spaci
 
   <section class="sec" id="menu">
     <div class="inner">
-      <div class="head"><h2>MENU<small>メニュー</small></h2><p>LINEのメニューと同じ6つの入口。順次公開。</p></div>
+      <div class="head"><h2>MENU<small>メニュー</small></h2><p>LINEのメニューと同じ6つの入口。</p></div>
       <div class="menu">
-        <div class="soon"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><b>VOICE</b><span>意見・提案</span><em>COMING SOON</em></div>
-        <div class="soon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 17v-3M12 17v-6M15 17v-4"/></svg><b>REPORT</b><span>月次報告</span><em>COMING SOON</em></div>
-        <div class="soon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 15l4-4 3 3 5-5"/></svg><b>ACTIVITY</b><span>活動実績</span><em>COMING SOON</em></div>
+        <a href="submit/"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><b>VOICE</b><span>意見・提案</span><em>OPEN &rarr;</em></a>
+        <a href="report/"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 17v-3M12 17v-6M15 17v-4"/></svg><b>REPORT</b><span>月次報告</span><em>OPEN &rarr;</em></a>
+        <a href="activity/"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 15l4-4 3 3 5-5"/></svg><b>ACTIVITY</b><span>活動実績</span><em>OPEN &rarr;</em></a>
         <a href="https://115en.com/"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><b>WEBSITE</b><span>公式サイト</span><em>115en.com &rarr;</em></a>
-        <div class="soon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><b>PROFILE</b><span>登録情報</span><em>COMING SOON</em></div>
-        <div class="soon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><b>CONTACT</b><span>お問い合わせ</span><em>COMING SOON</em></div>
+        <a href="profile/"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><b>PROFILE</b><span>登録情報</span><em>OPEN &rarr;</em></a>
+        <a href="contact/"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><b>CONTACT</b><span>お問い合わせ</span><em>OPEN &rarr;</em></a>
       </div>
     </div>
   </section>
@@ -250,5 +253,6 @@ footer small{font-family:var(--en);font-weight:700;font-size:11.5px;letter-spaci
     <small>&copy; 2026 EVERY VOICE MATTERS. by 115en</small>
   </div>
 </footer>
+<script>fetch("https://voice-api.animalb001.workers.dev/api/status").then(function(r){return r.json()}).then(function(j){if(j.open)document.getElementById("rstat").textContent="受付中"}).catch(function(){});</script>
 </body>
 </html>

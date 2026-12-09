@@ -1,0 +1,231 @@
+/* EVERY VOICE MATTERS. — 下層ページの動き */
+(function () {
+  'use strict';
+  var API = 'https://voice-api.animalb001.workers.dev';
+  var BASE = (document.querySelector('meta[name=evm-base]') || {}).content || './';
+  var PAGE = document.body.getAttribute('data-page');
+  var D = window.EVM_I18N, LANGS = window.EVM_LANGS;
+
+  /* ---- 言語 ---- */
+  function pickLang() {
+    try { var s = localStorage.getItem('evm-lang'); if (s && D[s]) return s; } catch (e) {}
+    var nav = (navigator.languages || [navigator.language || 'ja']);
+    for (var i = 0; i < nav.length; i++) {
+      var l = (nav[i] || '').toLowerCase();
+      if (l.indexOf('zh') === 0) return (l.indexOf('tw') > 0 || l.indexOf('hk') > 0 || l.indexOf('hant') > 0) ? 'zh-Hant' : 'zh-Hans';
+      if (l === 'tl' || l.indexOf('fil') === 0 || l.indexOf('tl-') === 0) return 'fil';
+      var b = l.split('-')[0]; if (D[b]) return b;
+    }
+    return 'ja';
+  }
+  var LANG = pickLang();
+  function t(k) { return (D[LANG] && D[LANG][k]) || D.ja[k] || k; }
+  function setLang(l) { LANG = l; try { localStorage.setItem('evm-lang', l); } catch (e) {} document.documentElement.lang = l; render(); }
+
+  /* ---- 認証 ---- */
+  function token() { try { var x = JSON.parse(localStorage.getItem('evm-token') || 'null'); if (x && x.exp > Date.now()) return x.t; } catch (e) {} return ''; }
+  function setToken(tk, sec) { try { localStorage.setItem('evm-token', JSON.stringify({ t: tk, exp: Date.now() + sec * 1000 - 60000 })); } catch (e) {} }
+  function clearToken() { try { localStorage.removeItem('evm-token'); } catch (e) {} }
+  function loginUrl(r) { return API + '/auth/line/start?r=' + r + '&lang=' + encodeURIComponent(LANG); }
+
+  function api(path, opt) {
+    opt = opt || {};
+    var h = { 'content-type': 'application/json' }, tk = token();
+    if (tk) h.authorization = 'Bearer ' + tk;
+    return fetch(API + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 401 && tk) clearToken(); if (!r.ok) { var e = new Error(j.error || 'server_error'); e.code = j.error || 'server_error'; e.status = r.status; throw e; } return j; }); });
+  }
+  function errText(e) { var k = 'e_' + (e && e.code); var v = t(k); return v === k ? t('err') : v; }
+
+  /* ---- 小道具 ---- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(s, r) { return (r || document).querySelector(s); }
+  var app = function () { return $('#app'); };
+
+  function header() {
+    var opts = LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === LANG ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('');
+    var logged = !!token();
+    $('#tools').innerHTML = '<label class="sr" for="lang" style="position:absolute;left:-999px">' + esc(t('lang')) + '</label><select id="lang" aria-label="' + esc(t('lang')) + '">' + opts + '</select>' +
+      (logged ? '<button class="pill sm ghost" id="logout" type="button">' + esc(t('logout')) + '</button>' : '');
+    $('#lang').onchange = function () { setLang(this.value); };
+    if (logged) $('#logout').onclick = function () { api('/api/logout', { method: 'POST' }).catch(function () {}).then(function () { clearToken(); render(); }); };
+    var items = [['submit', 'VOICE', 'nav_voice'], ['report', 'REPORT', 'nav_report'], ['activity', 'ACTIVITY', 'nav_activity'], ['profile', 'PROFILE', 'nav_profile'], ['contact', 'CONTACT', 'nav_contact']];
+    $('#subnav').innerHTML = '<a href="' + BASE + '">TOP<span>' + esc(t('nav_top')) + '</span></a>' + items.map(function (x) { return '<a href="' + BASE + x[0] + '/"' + (x[0] === PAGE ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '<span>' + esc(t(x[2])) + '</span></a>'; }).join('');
+    document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
+    var note = $('#langnote'); if (note) { var ln = (D[LANG] && D[LANG].lang_note) || ''; note.textContent = ln; note.hidden = LANG === 'ja' || !ln; }
+  }
+
+  function loginBox(r) {
+    return '<div class="box"><h2>' + esc(t('login_need')) + '</h2><p>' + esc(t('login_note')) + '</p><div class="acts"><a class="pill line" href="' + loginUrl(r) + '">' + esc(t('login_btn')) + '</a></div></div>';
+  }
+  function opt(list, prefix, cur) { return '<option value="">' + esc(t('select')) + '</option>' + list.map(function (v) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + esc(t(prefix + v)) + '</option>'; }).join(''); }
+  function seg(name, list, prefix, cur) { return '<div class="seg" role="radiogroup">' + list.map(function (v) { return '<label><input type="radio" name="' + name + '" value="' + v + '"' + (v === cur ? ' checked' : '') + ' required><span>' + esc(t(prefix + v)) + '</span></label>'; }).join('') + '</div>'; }
+  function lbl(k, req) { return '<label class="t" ><span>' + esc(t(k)) + '</span><i class="' + (req ? 'r' : '') + '">' + esc(t(req ? 'req' : 'opt')) + '</i></label>'; }
+
+  /* ---- PROFILE ---- */
+  function profile() {
+    if (!token()) { app().innerHTML = loginBox('profile'); return; }
+    app().innerHTML = '<p>' + esc(t('loading')) + '</p>';
+    api('/api/me').then(function (j) {
+      var m = j.me, first = m.status !== 'active';
+      if (first && !m.open && !m.is_admin && !m.tester) { app().innerHTML = '<div class="box"><h2>' + esc(t('closed')) + '</h2></div>'; return; }
+      var ages = ['10s', '20s', '30s', '40s', '50s', '60s', '70s', '80s+'];
+      var locales = LANGS.map(function (l) { return l[0]; });
+      app().innerHTML =
+        '<p class="lead">' + esc(t('p_intro')) + '</p>' +
+        '<form id="pf" novalidate>' +
+        '<div class="f">' + lbl('f_nickname', 1) + '<input type="text" name="nickname" maxlength="30" required value="' + esc(m.nickname) + '"></div>' +
+        '<div class="grid2"><div class="f">' + lbl('f_age', 1) + '<select name="age_band" required><option value="">' + esc(t('select')) + '</option>' + ages.map(function (a) { return '<option value="' + a + '"' + (a === m.age_band ? ' selected' : '') + '>' + esc(t('age_' + a)) + '</option>'; }).join('') + '<option value="na"' + (m.age_band === 'na' ? ' selected' : '') + '>' + esc(t('na')) + '</option></select></div>' +
+        '<div class="f">' + lbl('f_gender', 1) + '<select name="gender" required><option value="">' + esc(t('select')) + '</option>' + ['male', 'female', 'other'].map(function (g) { return '<option value="' + g + '"' + (g === m.gender ? ' selected' : '') + '>' + esc(t('g_' + g)) + '</option>'; }).join('') + '<option value="na"' + (m.gender === 'na' ? ' selected' : '') + '>' + esc(t('na')) + '</option></select></div></div>' +
+        '<div class="f">' + lbl('f_nationality', 1) + '<input type="text" name="nationality" maxlength="60" required list="nat" value="' + esc(m.nationality) + '"><datalist id="nat"><option value="日本"><option value="中国"><option value="韓国"><option value="ベトナム"><option value="フィリピン"><option value="ネパール"><option value="インドネシア"><option value="タイ"><option value="複数国籍"><option value="回答しない"></datalist></div>' +
+        '<div class="grid2"><div class="f">' + lbl('f_pref', 1) + '<input type="text" name="prefecture" maxlength="20" required value="' + esc(m.prefecture || '東京都') + '"></div>' +
+        '<div class="f">' + lbl('f_muni', 1) + '<input type="text" name="municipality" maxlength="40" required list="muni" value="' + esc(m.municipality) + '"><datalist id="muni"><option value="練馬区"></datalist></div></div>' +
+        '<div class="f">' + lbl('f_elig', 1) + '<div class="checks"><label><input type="checkbox" name="live_nerima"' + (m.live_nerima ? ' checked' : '') + '><span>' + esc(t('f_live')) + '</span></label><label><input type="checkbox" name="work_nerima"' + (m.work_nerima ? ' checked' : '') + '><span>' + esc(t('f_work')) + '</span></label></div></div>' +
+        '<div class="f">' + lbl('f_ws', 1) + '<select name="work_status" required>' + opt(['employed', 'self', 'student', 'retired', 'none', 'other'], 'ws_', m.work_status) + '</select></div>' +
+        '<div id="workf"><div class="f">' + lbl('f_employer', 1) + '<input type="text" name="employer" maxlength="100" value="' + esc(m.employer) + '"></div>' +
+        '<div class="grid2"><div class="f">' + lbl('f_wmuni', 1) + '<input type="text" name="work_municipality" maxlength="40" list="muni" value="' + esc(m.work_municipality) + '"></div>' +
+        '<div class="f">' + lbl('f_occ', 1) + '<input type="text" name="occupation" maxlength="60" list="occ" value="' + esc(m.occupation) + '"><datalist id="occ"><option value="医師"><option value="看護師"><option value="介護職"><option value="救急"><option value="薬剤師"><option value="リハビリ職"><option value="ケアマネジャー"><option value="事務"><option value="営業"><option value="その他"></datalist></div></div></div>' +
+        '<div class="f">' + lbl('f_locale', 1) + '<select name="locale" required>' + locales.map(function (l, i) { return '<option value="' + l + '"' + (l === (m.locale || LANG) ? ' selected' : '') + '>' + LANGS[i][1] + '</option>'; }).join('') + '<option value="other"' + (m.locale === 'other' ? ' selected' : '') + '>Other</option></select></div>' +
+        (first ? '<div class="f agree"><label><input type="checkbox" name="agree_privacy"><span><a href="' + BASE + 'privacy.html" target="_blank">' + esc(t('privacy')) + '</a> — ' + esc(t('agree_p')) + '</span></label><label style="margin-top:8px"><input type="checkbox" name="agree_terms"><span><a href="' + BASE + 'terms.html" target="_blank">' + esc(t('terms')) + '</a> — ' + esc(t('agree_t')) + '</span></label></div>' : '') +
+        '<div class="acts"><button class="pill" type="submit">' + esc(t('save')) + '</button></div><p class="msg" id="pmsg" role="status"></p></form>' +
+        (first ? '' : '<div class="acts" style="margin-top:48px;border-top:1px solid var(--line);padding-top:24px"><button class="pill ghost sm" id="wd" type="button">' + esc(t('withdraw')) + '</button></div>');
+      var f = $('#pf');
+      function syncWork() { var on = f.work_status.value === 'employed'; $('#workf').hidden = !on; }
+      f.work_status.onchange = syncWork; syncWork();
+      f.onsubmit = function (ev) {
+        ev.preventDefault();
+        var b = { nickname: f.nickname.value, age_band: f.age_band.value, gender: f.gender.value, nationality: f.nationality.value, prefecture: f.prefecture.value, municipality: f.municipality.value, live_nerima: f.live_nerima.checked, work_nerima: f.work_nerima.checked, work_status: f.work_status.value, employer: f.employer.value, work_municipality: f.work_municipality.value, occupation: f.occupation.value, locale: f.locale.value };
+        if (first) { b.agree_privacy = f.agree_privacy.checked; b.agree_terms = f.agree_terms.checked; }
+        var msg = $('#pmsg'); msg.className = 'msg';
+        if (!b.nickname || !b.age_band || !b.gender || !b.nationality || !b.prefecture || !b.municipality || !b.work_status) { msg.className = 'msg err'; msg.textContent = t('e_required'); return; }
+        if (!b.live_nerima && !b.work_nerima) { msg.className = 'msg err'; msg.textContent = t('e_not_eligible'); return; }
+        if (first && !(b.agree_privacy && b.agree_terms)) { msg.className = 'msg err'; msg.textContent = t('e_consent_required'); return; }
+        api('/api/profile', { method: 'POST', body: b }).then(function () {
+          if (b.locale !== LANG && D[b.locale]) setLang(b.locale);
+          if (first && sessionStorage.getItem('evm-next') === 'submit') { sessionStorage.removeItem('evm-next'); location.href = BASE + 'submit/'; return; }
+          msg.textContent = t('saved'); if (first) setTimeout(profile, 600);
+        }).catch(function (e) { msg.className = 'msg err'; msg.textContent = errText(e); });
+      };
+      var wd = $('#wd');
+      if (wd) wd.onclick = function () { if (!confirm(t('withdraw_confirm'))) return; api('/api/me/deletion-request', { method: 'POST', body: {} }).then(function () { clearToken(); app().innerHTML = '<div class="box"><h2>' + esc(t('withdrawn')) + '</h2></div>'; header(); }).catch(function (e) { alertMsg(e); }); };
+    }).catch(function (e) { app().innerHTML = e.status === 401 ? loginBox('profile') : '<p class="msg err">' + esc(errText(e)) + '</p>'; });
+  }
+  function alertMsg(e) { var m = $('#pmsg') || $('#smsg'); if (m) { m.className = 'msg err'; m.textContent = errText(e); } }
+
+  /* ---- VOICE ---- */
+  var draft = null;
+  function submitPage() {
+    if (!token()) { app().innerHTML = '<p class="lead">' + esc(t('v_intro')) + '</p>' + loginBox('submit'); return; }
+    app().innerHTML = '<p>' + esc(t('loading')) + '</p>';
+    api('/api/me').then(function (j) {
+      var m = j.me;
+      if (!m.open && !m.is_admin && !m.tester) { app().innerHTML = '<div class="box"><h2>' + esc(t('closed')) + '</h2></div>'; return; }
+      if (m.status !== 'active') { try { sessionStorage.setItem('evm-next', 'submit'); } catch (e) {} app().innerHTML = '<div class="box"><h2>' + esc(t('need_profile')) + '</h2><div class="acts"><a class="pill" href="' + BASE + 'profile/">' + esc(t('go_profile')) + '</a></div></div>'; return; }
+      form();
+    }).catch(function (e) { app().innerHTML = e.status === 401 ? loginBox('submit') : '<p class="msg err">' + esc(errText(e)) + '</p>'; });
+  }
+  function form() {
+    var d = draft || { category: '', kind: '', title: '', target: '', body: '', desired: '', external_use_consent: false };
+    app().innerHTML = '<p class="lead">' + esc(t('v_intro')) + '</p><p class="warn">' + esc(t('warn_pii')) + '</p>' +
+      '<form id="sf" novalidate>' +
+      '<div class="f">' + lbl('f_cat', 1) + seg('category', ['company', 'medical', 'care', 'other'], 'cat_', d.category) + '</div>' +
+      '<div class="f">' + lbl('f_kind', 1) + seg('kind', ['opinion', 'proposal', 'good'], 'k_', d.kind) + '</div>' +
+      '<div class="f">' + lbl('f_ttl', 1) + '<input type="text" name="title" maxlength="80" required value="' + esc(d.title) + '"></div>' +
+      '<div class="f">' + lbl('f_target', 0) + '<input type="text" name="target" maxlength="120" value="' + esc(d.target) + '"></div>' +
+      '<div class="f">' + lbl('f_body', 1) + '<textarea name="body" maxlength="4000" required>' + esc(d.body) + '</textarea><div class="count"><span id="cnt">0</span> / 4000</div></div>' +
+      '<div class="f">' + lbl('f_desired', 0) + '<textarea name="desired" maxlength="2000" style="min-height:100px">' + esc(d.desired) + '</textarea></div>' +
+      '<div class="f agree"><label><input type="checkbox" name="external_use_consent"' + (d.external_use_consent ? ' checked' : '') + '><span>' + esc(t('f_ext')) + '</span></label></div>' +
+      '<div class="acts"><button class="pill" type="submit">' + esc(t('confirm')) + '</button></div><p class="msg" id="smsg" role="status"></p></form>';
+    var f = $('#sf');
+    var upd = function () { $('#cnt').textContent = f.body.value.length; }; f.body.oninput = upd; upd();
+    f.onsubmit = function (ev) {
+      ev.preventDefault();
+      var cat = f.querySelector('input[name=category]:checked'), kind = f.querySelector('input[name=kind]:checked');
+      draft = { category: cat ? cat.value : '', kind: kind ? kind.value : '', title: f.title.value.trim(), target: f.target.value.trim(), body: f.body.value.trim(), desired: f.desired.value.trim(), external_use_consent: f.external_use_consent.checked, idem_key: (draft && draft.idem_key) || ((self.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random()) };
+      if (!draft.category || !draft.kind || !draft.title || !draft.body) { var m = $('#smsg'); m.className = 'msg err'; m.textContent = t('e_required'); return; }
+      confirmView();
+    };
+  }
+  function confirmView() {
+    var d = draft;
+    var row = function (k, v) { return '<div><dt>' + esc(t(k)) + '</dt><dd>' + esc(v || '—') + '</dd></div>'; };
+    app().innerHTML = '<div class="box"><h2>' + esc(t('confirm')) + '</h2><dl class="confirm">' +
+      row('f_cat', t('cat_' + d.category)) + row('f_kind', t('k_' + d.kind)) + row('f_ttl', d.title) + row('f_target', d.target) + row('f_body', d.body) + row('f_desired', d.desired) + row('f_ext', d.external_use_consent ? '✓' : '—') +
+      '</dl><div class="acts"><button class="pill ghost" id="bk" type="button">' + esc(t('back')) + '</button><button class="pill" id="go" type="button">' + esc(t('send')) + '</button></div><p class="msg" id="smsg" role="status"></p></div>';
+    $('#bk').onclick = form;
+    $('#go').onclick = function () {
+      var b = this; b.disabled = true;
+      var body = Object.assign({}, d, { lang: LANG });
+      api('/api/submissions', { method: 'POST', body: body }).then(function (r) { draft = null; done(r.receipt_no); })
+        .catch(function (e) { b.disabled = false; var m = $('#smsg'); m.className = 'msg err'; m.textContent = errText(e); });
+    };
+  }
+  function done(receipt) {
+    app().innerHTML = '<div class="box"><h2>' + esc(t('done_title')) + '</h2><p>' + esc(t('receipt')) + '</p><p class="receipt">' + esc(receipt) + '</p><p>' + esc(t('done_note')) + '</p><div class="acts"><button class="pill ghost" id="again" type="button">' + esc(t('new_post')) + '</button></div></div><h2 style="font:900 20px var(--jp);margin:40px 0 12px">' + esc(t('history')) + '</h2><div id="hist"></div>';
+    $('#again').onclick = form;
+    history();
+  }
+  function history() {
+    api('/api/submissions/me').then(function (j) {
+      var h = $('#hist'); if (!h) return;
+      h.innerHTML = j.submissions.length ? '<div class="list">' + j.submissions.map(function (s) { return '<div class="it"><small>' + esc(s.receipt_no) + '<br>' + esc((s.created_at || '').slice(0, 10)) + '</small><span>' + esc(s.title) + '</span><span class="tag' + (s.status === 'improved' ? ' on' : '') + '">' + esc(t('st_' + s.status)) + '</span></div>'; }).join('') + '</div>' : '';
+    }).catch(function () {});
+  }
+
+  /* ---- REPORT / ACTIVITY ---- */
+  function reportPage() {
+    app().innerHTML = '<p>' + esc(t('loading')) + '</p>';
+    api('/api/reports').then(function (j) {
+      app().innerHTML = j.reports.length ? j.reports.map(function (r) { return '<article class="report"><div class="per">' + esc(r.period) + '</div><h2>' + esc(r.title) + '</h2><div class="body">' + esc(r.body) + '</div></article>'; }).join('') : '<p class="empty">' + esc(t('r_none')) + '</p>';
+    }).catch(function () { app().innerHTML = '<p class="empty">' + esc(t('r_none')) + '</p>'; });
+  }
+  function activityPage() {
+    app().innerHTML = '<p>' + esc(t('loading')) + '</p>';
+    api('/api/activities').then(function (j) {
+      app().innerHTML = j.activities.length ? '<div class="list">' + j.activities.map(function (a) { return '<div class="it"><small>' + esc(a.date) + '</small><span>' + esc(a.summary) + '</span><span class="tag">' + esc(a.status || '') + '</span></div>'; }).join('') + '</div>' : '<p class="empty">' + esc(t('a_none')) + '</p>';
+    }).catch(function () { app().innerHTML = '<p class="empty">' + esc(t('a_none')) + '</p>'; });
+  }
+
+  /* ---- CONTACT ---- */
+  function contactPage() {
+    app().innerHTML = '<p class="lead">' + esc(t('c_intro')) + '</p>' +
+      '<form id="cf" novalidate><div class="f">' + lbl('c_kind', 1) + '<select name="kind" required>' + opt(['system', 'privacy', 'rights', 'other'], 'ck_', '') + '</select></div>' +
+      '<div class="f">' + lbl('c_body', 1) + '<textarea name="body" maxlength="2000" required></textarea></div>' +
+      '<div class="f">' + lbl('c_reply', 0) + '<input type="email" name="reply_to" maxlength="200" autocomplete="email"></div>' +
+      '<div class="acts"><button class="pill" type="submit">' + esc(t('send')) + '</button></div><p class="msg" id="cmsg" role="status"></p></form>';
+    var f = $('#cf');
+    f.onsubmit = function (ev) {
+      ev.preventDefault(); var m = $('#cmsg'); m.className = 'msg';
+      if (!f.kind.value || !f.body.value.trim()) { m.className = 'msg err'; m.textContent = t('e_required'); return; }
+      var btn = f.querySelector('button'); btn.disabled = true;
+      api('/api/contact', { method: 'POST', body: { kind: f.kind.value, body: f.body.value, reply_to: f.reply_to.value.trim() } })
+        .then(function () { app().innerHTML = '<div class="box"><h2>' + esc(t('c_sent')) + '</h2></div>'; })
+        .catch(function (e) { btn.disabled = false; m.className = 'msg err'; m.textContent = errText(e); });
+    };
+  }
+
+  /* ---- ログインの戻り ---- */
+  function loginReturn() {
+    var h = new URLSearchParams(location.hash.slice(1)); history_clean();
+    var r = ['profile', 'submit', 'admin'].indexOf(h.get('r')) >= 0 ? h.get('r') : 'profile';
+    if (h.get('c')) {
+      api('/api/session', { method: 'POST', body: { code: h.get('c') } }).then(function (j) { setToken(j.token, j.expires_in); location.replace(BASE + r + '/'); })
+        .catch(function () { app().innerHTML = '<div class="box"><h2>' + esc(t('e_login')) + '</h2><div class="acts"><a class="pill line" href="' + loginUrl(r) + '">' + esc(t('login_btn')) + '</a></div></div>'; });
+    } else {
+      app().innerHTML = '<div class="box"><h2>' + esc(t('e_login')) + '</h2><div class="acts"><a class="pill line" href="' + loginUrl(r) + '">' + esc(t('login_btn')) + '</a></div></div>';
+    }
+  }
+  function history_clean() { try { window.history.replaceState(null, '', location.pathname); } catch (e) {} }
+
+  function render() {
+    header();
+    if (PAGE === 'profile') profile();
+    else if (PAGE === 'submit') { if (draft) form(); else submitPage(); }
+    else if (PAGE === 'report') reportPage();
+    else if (PAGE === 'activity') activityPage();
+    else if (PAGE === 'contact') contactPage();
+  }
+  document.documentElement.lang = LANG;
+  if (PAGE === 'login') { header(); loginReturn(); } else render();
+  window.EVM = { api: api, token: token, clearToken: clearToken, loginUrl: loginUrl, API: API };
+})();
