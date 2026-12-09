@@ -18,7 +18,7 @@ BOT_REPLY = "off"
 [[d1_databases]]
 binding = "DB"
 database_name = "voice-db"
-database_id = "REPLACE_WITH_DATABASE_ID"
+database_id = "96147a2b-cea5-46ae-b5cf-e438197038e5"
 
 [triggers]
 crons = ["17 18 * * *"]
