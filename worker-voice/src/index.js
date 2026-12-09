@@ -8,7 +8,7 @@ const TERMS_VERSION = '2026-12-09';
 const SESSION_TTL = 7 * 24 * 3600;          // 秒
 const MFA_TTL = 8 * 3600;                   // 管理操作の再認証間隔
 const STATE_TTL = 600;                      // ログイン開始〜戻りの猶予
-const CODE_TTL = 120;                       // 受け渡しコードの猶予
+const COOKIE = '__Host-evm';                // HttpOnly・Secure・SameSite=Lax のセッションCookie
 
 const CATEGORIES = ['company', 'medical', 'care', 'other'];
 const KINDS = ['opinion', 'proposal', 'good'];
@@ -30,7 +30,10 @@ export default {
       if (p === '/auth/line/start' && req.method === 'GET') res = await authStart(req, env, url);
       else if (p === '/auth/line/callback' && req.method === 'GET') res = await authCallback(req, env, url);
       else if (p === '/api/line/webhook' && req.method === 'POST') res = await webhook(req, env, ctx);
-      else if (p.startsWith('/api/')) res = await api(req, env, url, ctx);
+      else if (p.startsWith('/api/')) {
+        if (req.method !== 'GET' && !allowed(env).includes(origin)) fail(403, 'origin');   // CSRF対策：許可したサイト以外からの更新を拒否
+        res = await api(req, env, url, ctx);
+      }
       else res = json({ ok: true, service: 'EVERY VOICE MATTERS.' });
       return cors(res, env, origin);
     } catch (e) {
@@ -43,7 +46,7 @@ export default {
     const now = nowSec();
     await env.DB.batch([
       env.DB.prepare('DELETE FROM auth_states WHERE created_at < ?').bind(now - STATE_TTL),
-      env.DB.prepare('DELETE FROM login_codes WHERE created_at < ?').bind(now - CODE_TTL),
+      env.DB.prepare('DELETE FROM login_codes'),
       env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now),
       env.DB.prepare('DELETE FROM rate WHERE window_start < ?').bind(now - 86400 * 2),
       env.DB.prepare('DELETE FROM webhook_events WHERE received_at < ?').bind(now - 86400 * 30),
@@ -59,13 +62,14 @@ const iso = () => new Date().toISOString();
 function json(o, status = 200) {
   return new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 }
+const allowed = env => (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
 function cors(res, env, origin) {
-  const allow = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
   const h = new Headers(res.headers);
-  if (allow.includes(origin)) {
+  if (allowed(env).includes(origin)) {
     h.set('Access-Control-Allow-Origin', origin);
+    h.set('Access-Control-Allow-Credentials', 'true');
     h.set('Vary', 'Origin');
-    h.set('Access-Control-Allow-Headers', 'authorization, content-type');
+    h.set('Access-Control-Allow-Headers', 'content-type');
     h.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
     h.set('Access-Control-Max-Age', '600');
   }
@@ -187,16 +191,22 @@ async function authCallback(req, env, url) {
   } else if (m.status === 'withdrawn') {
     await env.DB.prepare("UPDATE members SET status='pending', updated_at=? WHERE id=?").bind(iso(), m.id).run();
   }
-  const c = randId(32);
-  await env.DB.prepare('INSERT INTO login_codes(code_hash, member_id, created_at) VALUES(?,?,?)').bind(await sha256hex(c), m.id, nowSec()).run();
-  return back(env, { c, r: st.return_to });
+  // ログインごとに新しいセッションを発行し、HttpOnly Cookie で渡す（画面のJavaScriptからは読めない）
+  const token = randId(32);
+  await env.DB.prepare('INSERT INTO sessions(token_hash, member_id, created_at, expires_at) VALUES(?,?,?,?)').bind(await sha256hex(token), m.id, nowSec(), nowSec() + SESSION_TTL).run();
+  return new Response(null, { status: 302, headers: { Location: site(env) + st.return_to + '/', 'Set-Cookie': cookie(token, SESSION_TTL), 'Cache-Control': 'no-store' } });
+}
+const cookie = (v, age) => `${COOKIE}=${v}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${age}`;
+function readCookie(req) {
+  for (const part of (req.headers.get('Cookie') || '').split(';')) { const i = part.indexOf('='); if (i > 0 && part.slice(0, i).trim() === COOKIE) return part.slice(i + 1).trim(); }
+  return '';
 }
 
 /* ---------- session ---------- */
 async function session(req, env) {
-  const a = req.headers.get('Authorization') || '';
-  if (!a.startsWith('Bearer ')) return null;
-  const th = await sha256hex(a.slice(7));
+  const tk = readCookie(req);
+  if (!/^[A-Za-z0-9_-]{20,}$/.test(tk)) return null;
+  const th = await sha256hex(tk);
   const s = await env.DB.prepare('SELECT s.token_hash, s.mfa_at, s.expires_at, m.* FROM sessions s JOIN members m ON m.id=s.member_id WHERE s.token_hash=?').bind(th).first();
   if (!s || s.expires_at < nowSec()) return null;
   return s;
@@ -207,7 +217,6 @@ const need = s => s || fail(401, 'login_required');
 async function api(req, env, url, ctx) {
   const p = url.pathname, M = req.method;
   if (p === '/api/status' && M === 'GET') return json({ open: (await setting(env, 'receipt_open', '0')) === '1', privacy_version: PRIVACY_VERSION, terms_version: TERMS_VERSION });
-  if (p === '/api/session' && M === 'POST') return createSession(req, env);
   if (p === '/api/reports' && M === 'GET') {
     const r = await env.DB.prepare("SELECT id, period, locale, title, body, stats_json, published_at FROM reports WHERE state='published' ORDER BY period DESC LIMIT 60").all();
     return json({ reports: r.results });
@@ -219,7 +228,7 @@ async function api(req, env, url, ctx) {
   if (p === '/api/contact' && M === 'POST') return contact(req, env);
 
   const s = await session(req, env);
-  if (p === '/api/logout' && M === 'POST') { if (s) await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(s.token_hash).run(); return json({ ok: true }); }
+  if (p === '/api/logout' && M === 'POST') { if (s) await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(s.token_hash).run(); return clearCookie(json({ ok: true })); }
   if (p === '/api/me' && M === 'GET') return json({ me: await meView(env, need(s)) });
   if (p === '/api/profile' && (M === 'POST' || M === 'PATCH')) return saveProfile(req, env, need(s));
   if (p === '/api/me/deletion-request' && M === 'POST') return withdraw(env, need(s));
@@ -232,16 +241,8 @@ async function api(req, env, url, ctx) {
   fail(404, 'not_found');
 }
 
-async function createSession(req, env) {
-  const b = await body(req, 500);
-  const ch = await sha256hex(str(b.code, 100, true));
-  const r = await env.DB.prepare('SELECT * FROM login_codes WHERE code_hash=?').bind(ch).first();
-  if (r) await env.DB.prepare('DELETE FROM login_codes WHERE code_hash=?').bind(ch).run();
-  if (!r || nowSec() - r.created_at > CODE_TTL) fail(401, 'code_invalid');
-  const token = randId(32);
-  await env.DB.prepare('INSERT INTO sessions(token_hash, member_id, created_at, expires_at) VALUES(?,?,?,?)').bind(await sha256hex(token), r.member_id, nowSec(), nowSec() + SESSION_TTL).run();
-  return json({ token, expires_in: SESSION_TTL });
-}
+
+function clearCookie(res) { const h = new Headers(res.headers); h.append('Set-Cookie', cookie('', 0)); return new Response(res.body, { status: res.status, headers: h }); }
 
 async function meView(env, s) {
   return {
@@ -284,7 +285,7 @@ async function withdraw(env, s) {
     env.DB.prepare("UPDATE members SET status='withdrawn', updated_at=? WHERE id=?").bind(iso(), s.id),
     env.DB.prepare('DELETE FROM sessions WHERE member_id=?').bind(s.id),
   ]);
-  return json({ ok: true });
+  return clearCookie(json({ ok: true }));
 }
 
 async function submit(req, env, s) {

@@ -1,12 +1,16 @@
 name = "voice-api"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
-workers_dev = true
+workers_dev = false
+routes = [
+  { pattern = "voice-api.115en.com", custom_domain = true },
+]
 preview_urls = false
 
 [vars]
 ALLOWED_ORIGINS = "https://115en.com"
 SITE_URL = "https://115en.com/voice/"
+CALLBACK_URL = "https://voice-api.115en.com/auth/line/callback"
 LINE_LOGIN_CHANNEL_ID = "2013082326"
 LINE_MESSAGING_CHANNEL_ID = "2013081515"
 BOT_REPLY = "off"

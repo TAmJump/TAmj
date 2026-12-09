@@ -24,14 +24,14 @@
 
   /* ---- 入口：ログイン → 管理者登録 → MFA ---- */
   function gate() {
-    if (!E.token()) { A.innerHTML = '<div class="box"><h2>管理画面</h2><p>運営責任者のLINEでログインしてください。</p><div class="acts"><a class="pill line" href="' + E.loginUrl('admin') + '">LINEでログイン</a></div></div>'; return; }
     A.innerHTML = '<p>読み込み中…</p>';
     api('/state').then(function (s) {
+      if (!E.token()) { E.setToken(); E.header(); }
       if (!s.claimed) return claim();
       if (!s.is_admin) { A.innerHTML = '<div class="box"><h2>権限がありません</h2><p>この画面は運営責任者のみ使えます。</p></div>'; return; }
       if (!s.mfa) return mfa('ログイン確認', '認証アプリの6桁のコードを入力してください（8時間有効）。');
       shell();
-    }).catch(function (e) { if (e.status === 401) { E.clearToken(); gate(); } else A.innerHTML = '<p class="msg err">' + esc(em(e)) + '</p>'; });
+    }).catch(function (e) { if (e.status === 401) A.innerHTML = '<div class="box"><h2>管理画面</h2><p>運営責任者のLINEでログインしてください。</p><div class="acts"><a class="pill line" href="' + E.loginUrl('admin') + '">LINEでログイン</a></div></div>'; else A.innerHTML = '<p class="msg err">' + esc(em(e)) + '</p>'; });
   }
   function claim() {
     A.innerHTML = '<div class="box"><h2>管理者の初回登録</h2><p>サーバーに登録した ADMIN_SETUP_TOKEN を入力してください。この操作は最初の1回だけです。</p>' +

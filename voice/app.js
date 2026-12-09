@@ -1,7 +1,7 @@
 /* EVERY VOICE MATTERS. — 下層ページの動き */
 (function () {
   'use strict';
-  var API = 'https://voice-api.animalb001.workers.dev';
+  var API = 'https://voice-api.115en.com';
   var BASE = (document.querySelector('meta[name=evm-base]') || {}).content || './';
   var PAGE = document.body.getAttribute('data-page');
   var D = window.EVM_I18N, LANGS = window.EVM_LANGS;
@@ -23,18 +23,19 @@
   function setLang(l) { LANG = l; try { localStorage.setItem('evm-lang', l); } catch (e) {} document.documentElement.lang = l; render(); }
 
   /* ---- 認証 ---- */
-  function token() { try { var x = JSON.parse(localStorage.getItem('evm-token') || 'null'); if (x && x.exp > Date.now()) return x.t; } catch (e) {} return ''; }
-  function setToken(tk, sec) { try { localStorage.setItem('evm-token', JSON.stringify({ t: tk, exp: Date.now() + sec * 1000 - 60000 })); } catch (e) {} }
-  function clearToken() { try { localStorage.removeItem('evm-token'); } catch (e) {} }
+  /* ログインの鍵は HttpOnly Cookie（画面のJavaScriptからは読めない）。ここで持つのは「ログイン中」の表示用フラグだけ */
+  function token() { try { return localStorage.getItem('evm-in') === '1'; } catch (e) { return false; } }
+  function setToken() { try { localStorage.setItem('evm-in', '1'); } catch (e) {} }
+  function clearToken() { try { localStorage.removeItem('evm-in'); localStorage.removeItem('evm-token'); } catch (e) {} }
   function loginUrl(r) { return API + '/auth/line/start?r=' + r + '&lang=' + encodeURIComponent(LANG); }
 
   function api(path, opt) {
     opt = opt || {};
-    var h = { 'content-type': 'application/json' }, tk = token();
-    if (tk) h.authorization = 'Bearer ' + tk;
-    return fetch(API + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 401 && tk) clearToken(); if (!r.ok) { var e = new Error(j.error || 'server_error'); e.code = j.error || 'server_error'; e.status = r.status; throw e; } return j; }); });
+    var h = opt.body ? { 'content-type': 'application/json' } : {};
+    return fetch(API + path, { method: opt.method || 'GET', headers: h, credentials: 'include', body: opt.body ? JSON.stringify(opt.body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 401) { var was = token(); clearToken(); if (was) header(); } if (!r.ok) { var e = new Error(j.error || 'server_error'); e.code = j.error || 'server_error'; e.status = r.status; throw e; } return j; }); });
   }
+  function me() { return api('/api/me').then(function (j) { if (!token()) { setToken(); header(); } return j; }); }
   function errText(e) { var k = 'e_' + (e && e.code); var v = t(k); return v === k ? t('err') : v; }
 
   /* ---- 小道具 ---- */
@@ -48,7 +49,7 @@
     $('#tools').innerHTML = '<label class="sr" for="lang" style="position:absolute;left:-999px">' + esc(t('lang')) + '</label><select id="lang" aria-label="' + esc(t('lang')) + '">' + opts + '</select>' +
       (logged ? '<button class="pill sm ghost" id="logout" type="button">' + esc(t('logout')) + '</button>' : '');
     $('#lang').onchange = function () { setLang(this.value); };
-    if (logged) $('#logout').onclick = function () { api('/api/logout', { method: 'POST' }).catch(function () {}).then(function () { clearToken(); render(); }); };
+    if (logged) $('#logout').onclick = function () { api('/api/logout', { method: 'POST', body: {} }).catch(function () {}).then(function () { clearToken(); render(); }); };
     var items = [['submit', 'VOICE', 'nav_voice'], ['report', 'REPORT', 'nav_report'], ['activity', 'ACTIVITY', 'nav_activity'], ['profile', 'PROFILE', 'nav_profile'], ['contact', 'CONTACT', 'nav_contact']];
     $('#subnav').innerHTML = '<a href="' + BASE + '">TOP<span>' + esc(t('nav_top')) + '</span></a>' + items.map(function (x) { return '<a href="' + BASE + x[0] + '/"' + (x[0] === PAGE ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '<span>' + esc(t(x[2])) + '</span></a>'; }).join('');
     document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
@@ -64,9 +65,8 @@
 
   /* ---- PROFILE ---- */
   function profile() {
-    if (!token()) { app().innerHTML = loginBox('profile'); return; }
     app().innerHTML = '<p>' + esc(t('loading')) + '</p>';
-    api('/api/me').then(function (j) {
+    me().then(function (j) {
       var m = j.me, first = m.status !== 'active';
       if (first && !m.open && !m.is_admin && !m.tester) { app().innerHTML = '<div class="box"><h2>' + esc(t('closed')) + '</h2></div>'; return; }
       var ages = ['10s', '20s', '30s', '40s', '50s', '60s', '70s', '80s+'];
@@ -115,14 +115,13 @@
   /* ---- VOICE ---- */
   var draft = null;
   function submitPage() {
-    if (!token()) { app().innerHTML = '<p class="lead">' + esc(t('v_intro')) + '</p>' + loginBox('submit'); return; }
     app().innerHTML = '<p>' + esc(t('loading')) + '</p>';
-    api('/api/me').then(function (j) {
+    me().then(function (j) {
       var m = j.me;
       if (!m.open && !m.is_admin && !m.tester) { app().innerHTML = '<div class="box"><h2>' + esc(t('closed')) + '</h2></div>'; return; }
       if (m.status !== 'active') { try { sessionStorage.setItem('evm-next', 'submit'); } catch (e) {} app().innerHTML = '<div class="box"><h2>' + esc(t('need_profile')) + '</h2><div class="acts"><a class="pill" href="' + BASE + 'profile/">' + esc(t('go_profile')) + '</a></div></div>'; return; }
       form();
-    }).catch(function (e) { app().innerHTML = e.status === 401 ? loginBox('submit') : '<p class="msg err">' + esc(errText(e)) + '</p>'; });
+    }).catch(function (e) { app().innerHTML = e.status === 401 ? '<p class="lead">' + esc(t('v_intro')) + '</p>' + loginBox('submit') : '<p class="msg err">' + esc(errText(e)) + '</p>'; });
   }
   function form() {
     var d = draft || { category: '', kind: '', title: '', target: '', body: '', desired: '', external_use_consent: false };
@@ -208,12 +207,8 @@
   function loginReturn() {
     var h = new URLSearchParams(location.hash.slice(1)); history_clean();
     var r = ['profile', 'submit', 'admin'].indexOf(h.get('r')) >= 0 ? h.get('r') : 'profile';
-    if (h.get('c')) {
-      api('/api/session', { method: 'POST', body: { code: h.get('c') } }).then(function (j) { setToken(j.token, j.expires_in); location.replace(BASE + r + '/'); })
-        .catch(function () { app().innerHTML = '<div class="box"><h2>' + esc(t('e_login')) + '</h2><div class="acts"><a class="pill line" href="' + loginUrl(r) + '">' + esc(t('login_btn')) + '</a></div></div>'; });
-    } else {
-      app().innerHTML = '<div class="box"><h2>' + esc(t('e_login')) + '</h2><div class="acts"><a class="pill line" href="' + loginUrl(r) + '">' + esc(t('login_btn')) + '</a></div></div>';
-    }
+    if (!h.get('e')) { location.replace(BASE + r + '/'); return; }
+    app().innerHTML = '<div class="box"><h2>' + esc(t('e_login')) + '</h2><div class="acts"><a class="pill line" href="' + loginUrl(r) + '">' + esc(t('login_btn')) + '</a></div></div>';
   }
   function history_clean() { try { window.history.replaceState(null, '', location.pathname); } catch (e) {} }
 
@@ -227,5 +222,5 @@
   }
   document.documentElement.lang = LANG;
   if (PAGE === 'login') { header(); loginReturn(); } else render();
-  window.EVM = { api: api, token: token, clearToken: clearToken, loginUrl: loginUrl, API: API };
+  window.EVM = { api: api, token: token, setToken: setToken, clearToken: clearToken, loginUrl: loginUrl, API: API, header: header };
 })();
