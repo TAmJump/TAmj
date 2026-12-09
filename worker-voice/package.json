@@ -13,7 +13,10 @@
     "secretkey": "wrangler secret put DATA_KEY",
     "secretadmin": "wrangler secret put ADMIN_SETUP_TOKEN",
     "secretlist": "wrangler secret list",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "setkeys": "node setkeys.mjs"
   },
-  "devDependencies": { "wrangler": "^4.0.0" }
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
 }
