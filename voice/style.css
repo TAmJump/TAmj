@@ -102,3 +102,7 @@ footer .em{width:min(100% - 2*var(--side),1120px);margin:0 auto 18px;font-size:1
   .list .it small{grid-column:1/-1}
   .tools select{max-width:112px}
 }
+/* 勤務先・所属先（複数） */
+fieldset.aff{border:2px solid var(--ink);margin:0 0 14px;padding:14px 16px 4px;background:#fff}
+fieldset.aff legend{display:flex;align-items:center;gap:10px;padding:0 6px;font:900 14px var(--jp)}
+#affadd{margin:0 0 22px}

@@ -124,7 +124,7 @@
   }
   function member(P, id) {
     api('/members/' + id).then(function (j) {
-      var m = j.member, rows = [['ニックネーム', m.nickname], ['年代', m.age_band], ['性別', m.gender], ['国籍', m.nationality], ['都道府県', m.prefecture], ['区市町村', m.municipality], ['練馬区在住', m.live_nerima ? 'はい' : '—'], ['練馬区在勤', m.work_nerima ? 'はい' : '—'], ['就業状況', m.work_status], ['勤務先', m.employer], ['勤務地', m.work_municipality], ['職種', m.occupation], ['言語', m.locale], ['状態', m.status], ['登録日', d(m.created_at)]];
+      var m = j.member, rows = [['ニックネーム', m.nickname], ['年代', m.age_band], ['性別', m.gender], ['国籍', m.nationality], ['都道府県', m.prefecture], ['区市町村', m.municipality], ['練馬区在住', m.live_nerima ? 'はい' : '—'], ['練馬区在勤', m.work_nerima ? 'はい' : '—'], ['就業状況', m.work_status], ].concat((m.affiliations || []).map(function (a, i) { return ['勤務先・所属 ' + (i + 1), a.employer + '｜' + a.municipality + '｜' + a.occupation]; })).concat([['言語', m.locale], ['状態', m.status], ['登録日', d(m.created_at)]]);
       P.innerHTML = '<button class="pill ghost sm" id="bk" type="button">← 一覧へ</button><div class="box"><h2>会員情報</h2><dl class="confirm">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1] || '—') + '</dd></div>'; }).join('') + '</dl></div>' +
         '<div class="box"><h2>同意の記録</h2>' + (j.consents.map(function (c) { return '<p>' + d(c.accepted_at) + '｜プライバシー ' + esc(c.privacy_version) + '｜規約 ' + esc(c.terms_version) + '｜' + esc(c.locale) + '</p>'; }).join('') || '<p>—</p>') + '</div>' +
         '<div class="box"><h2>投稿</h2>' + (j.submissions.map(function (s) { return '<p>' + esc(s.receipt_no) + '｜' + esc(s.title) + '｜' + esc(L.status[s.status]) + '</p>'; }).join('') || '<p>—</p>') + '</div>';

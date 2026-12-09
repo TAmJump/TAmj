@@ -248,7 +248,7 @@ async function meView(env, s) {
   return {
     status: s.status, nickname: s.nickname || '', age_band: s.age_band || '', nationality: s.nationality || '', gender: s.gender || '',
     prefecture: s.prefecture || '', municipality: s.municipality || '', live_nerima: !!s.live_nerima, work_nerima: !!s.work_nerima,
-    work_status: s.work_status || '', employer: await open(env, s.employer_enc), work_municipality: s.work_municipality || '', occupation: s.occupation || '',
+    work_status: s.work_status || '', affiliations: affsOf(await open(env, s.employer_enc), s), work_municipality: s.work_municipality || '', occupation: s.occupation || '',
     locale: s.locale || 'ja', is_admin: !!s.is_admin, tester: await isTester(env, s), open: (await setting(env, 'receipt_open', '0')) === '1',
   };
 }
@@ -263,18 +263,32 @@ async function saveProfile(req, env, s) {
     nickname: str(b.nickname, 30, true), age_band: pick(b.age_band, AGE, true), nationality: str(b.nationality, 60, true), gender: pick(b.gender, GENDER, true),
     prefecture: str(b.prefecture, 20, true), municipality: str(b.municipality, 40, true),
     live_nerima: b.live_nerima ? 1 : 0, work_nerima: b.work_nerima ? 1 : 0,
-    work_status: pick(b.work_status, WORK, true), employer: str(b.employer, 100), work_municipality: str(b.work_municipality, 40), occupation: str(b.occupation, 60),
+    work_status: pick(b.work_status, WORK, true),
     locale: pick(b.locale || 'ja', LOCALES, true),
   };
   if (!v.live_nerima && !v.work_nerima) fail(400, 'not_eligible');
-  if (v.work_status === 'employed' && (!v.employer || !v.occupation || !v.work_municipality)) fail(400, 'work_required');
-  if (v.live_nerima && v.municipality !== '練馬区' && !/nerima/i.test(v.municipality)) fail(400, 'residence_mismatch');
-  if (v.work_nerima && v.work_municipality && v.work_municipality !== '練馬区' && !/nerima/i.test(v.work_municipality)) fail(400, 'work_mismatch');
+  // 勤務先・所属先は3つまで。入力した行は3項目そろっていること
+  const rawAffs = Array.isArray(b.affiliations) ? b.affiliations : (b.employer || b.occupation || b.work_municipality ? [{ employer: b.employer, municipality: b.work_municipality, occupation: b.occupation }] : []);
+  if (rawAffs.length > 3) fail(400, 'invalid');
+  const affs = rawAffs.map(a => ({ employer: str(a && a.employer, 100), municipality: str(a && a.municipality, 40), occupation: str(a && a.occupation, 60) })).filter(a => a.employer || a.municipality || a.occupation);
+  if (affs.some(a => !a.employer || !a.municipality || !a.occupation)) fail(400, 'work_required');
+  if (v.work_status === 'employed' && !affs.length) fail(400, 'work_required');
+  const isNerima = x => x === '練馬区' || /nerima/i.test(x);
+  if (v.live_nerima && !isNerima(v.municipality)) fail(400, 'residence_mismatch');
+  if (v.work_nerima && affs.length && !affs.some(a => isNerima(a.municipality))) fail(400, 'work_mismatch');
+  v.employer = affs.length ? JSON.stringify(affs) : '';
+  v.work_municipality = affs.map(a => a.municipality).join(' / ');
+  v.occupation = affs.map(a => a.occupation).join(' / ');
   const stmts = [env.DB.prepare(`UPDATE members SET nickname=?, age_band=?, nationality=?, gender=?, prefecture=?, municipality=?, live_nerima=?, work_nerima=?, work_status=?, employer_enc=?, work_municipality=?, occupation=?, locale=?, status='active', updated_at=? WHERE id=?`)
     .bind(v.nickname, v.age_band, v.nationality, v.gender, v.prefecture, v.municipality, v.live_nerima, v.work_nerima, v.work_status, await seal(env, v.employer), v.work_municipality, v.occupation, v.locale, iso(), s.id)];
   if (b.agree_privacy && b.agree_terms) stmts.push(env.DB.prepare('INSERT INTO consents(member_id, privacy_version, terms_version, locale, accepted_at) VALUES(?,?,?,?,?)').bind(s.id, PRIVACY_VERSION, TERMS_VERSION, v.locale, iso()));
   await env.DB.batch(stmts);
   return json({ ok: true });
+}
+function affsOf(plain, row) {   // 旧形式（勤務先1つの文字列）も読めるようにする
+  if (!plain) return [];
+  try { const a = JSON.parse(plain); if (Array.isArray(a)) return a; } catch {}
+  return [{ employer: plain, municipality: row.work_municipality || '', occupation: row.occupation || '' }];
 }
 async function isTester(env, s) { const t = await setting(env, 'testers', ''); return t.split(',').includes(s.id); }
 
@@ -428,7 +442,7 @@ async function admin(req, env, url, s) {
     const r = await one('SELECT * FROM members WHERE id=?', id); if (!r) fail(404, 'not_found');
     await audit(env, actor, 'member.view', id);
     const cons = await all('SELECT privacy_version, terms_version, locale, accepted_at FROM consents WHERE member_id=? ORDER BY accepted_at DESC', id);
-    delete r.sub_hash; r.employer = await open(env, r.employer_enc); delete r.employer_enc;
+    delete r.sub_hash; r.affiliations = affsOf(await open(env, r.employer_enc), r); delete r.employer_enc;
     return json({ member: r, consents: cons, submissions: await all('SELECT id, receipt_no, title, status, created_at FROM submissions WHERE member_id=? ORDER BY created_at DESC', id) });
   }
   if (res === 'testers' && M === 'POST') { const b = await body(req, 2000); await setSetting(env, 'testers', (b.ids || []).filter(x => /^[0-9a-f-]{36}$/.test(x)).join(',')); await audit(env, actor, 'testers.set', ''); return json({ ok: true }); }

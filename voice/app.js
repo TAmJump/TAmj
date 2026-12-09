@@ -59,6 +59,7 @@
   function loginBox(r) {
     return '<div class="box"><h2>' + esc(t('login_need')) + '</h2><p>' + esc(t('login_note')) + '</p><div class="acts"><a class="pill line" href="' + loginUrl(r) + '">' + esc(t('login_btn')) + '</a></div></div>';
   }
+  var OCC = '<datalist id="occ">' + '<option value="経営者・役員"><option value="管理職・責任者"><option value="事業責任者"><option value="会社員（事務）"><option value="会社員（営業）"><option value="会社員（技術・IT）"><option value="公務員"><option value="医師"><option value="歯科医師"><option value="看護師"><option value="准看護師"><option value="薬剤師"><option value="救急救命士"><option value="リハビリ職（PT・OT・ST）"><option value="介護職"><option value="ケアマネジャー"><option value="相談員・ソーシャルワーカー"><option value="医療事務"><option value="保育士・教員"><option value="士業（弁護士・税理士など）"><option value="販売・接客"><option value="飲食"><option value="製造"><option value="建設"><option value="運輸・物流"><option value="清掃・警備"><option value="自営業"><option value="パート・アルバイト"><option value="学生"><option value="その他">' + '</datalist>';
   function opt(list, prefix, cur) { return '<option value="">' + esc(t('select')) + '</option>' + list.map(function (v) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + esc(t(prefix + v)) + '</option>'; }).join(''); }
   function seg(name, list, prefix, cur) { return '<div class="seg" role="radiogroup">' + list.map(function (v) { return '<label><input type="radio" name="' + name + '" value="' + v + '"' + (v === cur ? ' checked' : '') + ' required><span>' + esc(t(prefix + v)) + '</span></label>'; }).join('') + '</div>'; }
   function lbl(k, req) { return '<label class="t" ><span>' + esc(t(k)) + '</span><i class="' + (req ? 'r' : '') + '">' + esc(t(req ? 'req' : 'opt')) + '</i></label>'; }
@@ -82,19 +83,32 @@
         '<div class="f">' + lbl('f_muni', 1) + '<input type="text" name="municipality" maxlength="40" required list="muni" value="' + esc(m.municipality) + '"><datalist id="muni"><option value="練馬区"></datalist></div></div>' +
         '<div class="f">' + lbl('f_elig', 1) + '<div class="checks"><label><input type="checkbox" name="live_nerima"' + (m.live_nerima ? ' checked' : '') + '><span>' + esc(t('f_live')) + '</span></label><label><input type="checkbox" name="work_nerima"' + (m.work_nerima ? ' checked' : '') + '><span>' + esc(t('f_work')) + '</span></label></div></div>' +
         '<div class="f">' + lbl('f_ws', 1) + '<select name="work_status" required>' + opt(['employed', 'self', 'student', 'retired', 'none', 'other'], 'ws_', m.work_status) + '</select></div>' +
-        '<div id="workf"><div class="f">' + lbl('f_employer', 1) + '<input type="text" name="employer" maxlength="100" value="' + esc(m.employer) + '"></div>' +
-        '<div class="grid2"><div class="f">' + lbl('f_wmuni', 1) + '<input type="text" name="work_municipality" maxlength="40" list="muni" value="' + esc(m.work_municipality) + '"></div>' +
-        '<div class="f">' + lbl('f_occ', 1) + '<input type="text" name="occupation" maxlength="60" list="occ" value="' + esc(m.occupation) + '"><datalist id="occ"><option value="医師"><option value="看護師"><option value="介護職"><option value="救急"><option value="薬剤師"><option value="リハビリ職"><option value="ケアマネジャー"><option value="事務"><option value="営業"><option value="その他"></datalist></div></div></div>' +
+        '<div id="workf"><p class="note">' + esc(t('f_aff_note')) + '</p><div id="affs"></div><button class="pill ghost sm" id="affadd" type="button">' + esc(t('f_aff_add')) + '</button>' + OCC + '</div>' +
         '<div class="f">' + lbl('f_locale', 1) + '<select name="locale" required>' + locales.map(function (l, i) { return '<option value="' + l + '"' + (l === (m.locale || LANG) ? ' selected' : '') + '>' + LANGS[i][1] + '</option>'; }).join('') + '<option value="other"' + (m.locale === 'other' ? ' selected' : '') + '>Other</option></select></div>' +
         (first ? '<div class="f agree"><label><input type="checkbox" name="agree_privacy"><span><a href="' + BASE + 'privacy.html" target="_blank">' + esc(t('privacy')) + '</a> — ' + esc(t('agree_p')) + '</span></label><label style="margin-top:8px"><input type="checkbox" name="agree_terms"><span><a href="' + BASE + 'terms.html" target="_blank">' + esc(t('terms')) + '</a> — ' + esc(t('agree_t')) + '</span></label></div>' : '') +
         '<div class="acts"><button class="pill" type="submit">' + esc(t('save')) + '</button></div><p class="msg" id="pmsg" role="status"></p></form>' +
         (first ? '' : '<div class="acts" style="margin-top:48px;border-top:1px solid var(--line);padding-top:24px"><button class="pill ghost sm" id="wd" type="button">' + esc(t('withdraw')) + '</button></div>');
       var f = $('#pf');
-      function syncWork() { var on = f.work_status.value === 'employed'; $('#workf').hidden = !on; }
+      var affs = (m.affiliations && m.affiliations.length) ? m.affiliations : [{ employer: '', municipality: '', occupation: '' }];
+      function affRow(a, i) {
+        return '<fieldset class="aff"><legend>' + esc(t('f_aff')) + ' ' + (i + 1) + (i ? ' <button type="button" class="pill ghost sm" data-rm="' + i + '">' + esc(t('f_aff_rm')) + '</button>' : '') + '</legend>' +
+          '<div class="f">' + lbl('f_employer', 1) + '<input type="text" class="a-emp" maxlength="100" value="' + esc(a.employer) + '"></div>' +
+          '<div class="grid2"><div class="f">' + lbl('f_wmuni', 1) + '<input type="text" class="a-muni" maxlength="40" list="muni" value="' + esc(a.municipality) + '"></div>' +
+          '<div class="f">' + lbl('f_occ', 1) + '<input type="text" class="a-occ" maxlength="60" list="occ" value="' + esc(a.occupation) + '"></div></div></fieldset>';
+      }
+      function readAffs() { return Array.prototype.map.call(document.querySelectorAll('#affs .aff'), function (el) { return { employer: el.querySelector('.a-emp').value.trim(), municipality: el.querySelector('.a-muni').value.trim(), occupation: el.querySelector('.a-occ').value.trim() }; }); }
+      function drawAffs() {
+        $('#affs').innerHTML = affs.map(affRow).join('');
+        $('#affadd').hidden = affs.length >= 3;
+        $('#affs').querySelectorAll('[data-rm]').forEach(function (b) { b.onclick = function () { affs = readAffs(); affs.splice(+b.getAttribute('data-rm'), 1); drawAffs(); }; });
+      }
+      drawAffs();
+      $('#affadd').onclick = function () { affs = readAffs(); if (affs.length < 3) affs.push({ employer: '', municipality: '', occupation: '' }); drawAffs(); };
+      function syncWork() { var v = f.work_status.value; $('#workf').hidden = !(v === 'employed' || v === 'self' || v === 'student' || v === 'other'); }
       f.work_status.onchange = syncWork; syncWork();
       f.onsubmit = function (ev) {
         ev.preventDefault();
-        var b = { nickname: f.nickname.value, age_band: f.age_band.value, gender: f.gender.value, nationality: f.nationality.value, prefecture: f.prefecture.value, municipality: f.municipality.value, live_nerima: f.live_nerima.checked, work_nerima: f.work_nerima.checked, work_status: f.work_status.value, employer: f.employer.value, work_municipality: f.work_municipality.value, occupation: f.occupation.value, locale: f.locale.value };
+        var b = { nickname: f.nickname.value, age_band: f.age_band.value, gender: f.gender.value, nationality: f.nationality.value, prefecture: f.prefecture.value, municipality: f.municipality.value, live_nerima: f.live_nerima.checked, work_nerima: f.work_nerima.checked, work_status: f.work_status.value, affiliations: $('#workf').hidden ? [] : readAffs().filter(function (a) { return a.employer || a.municipality || a.occupation; }), locale: f.locale.value };
         if (first) { b.agree_privacy = f.agree_privacy.checked; b.agree_terms = f.agree_terms.checked; }
         var msg = $('#pmsg'); msg.className = 'msg';
         if (!b.nickname || !b.age_band || !b.gender || !b.nationality || !b.prefecture || !b.municipality || !b.work_status) { msg.className = 'msg err'; msg.textContent = t('e_required'); return; }
