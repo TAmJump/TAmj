@@ -3,8 +3,8 @@
 //   LINE_LOGIN_CHANNEL_SECRET / LINE_MESSAGING_CHANNEL_SECRET / LINE_MESSAGING_ACCESS_TOKEN(任意)
 //   SUB_PEPPER（識別子ハッシュ用） / DATA_KEY（本文暗号化用・base64の32バイト） / ADMIN_SETUP_TOKEN（管理者の初回登録用）
 
-const PRIVACY_VERSION = '2026-12-09';
-const TERMS_VERSION = '2026-12-09';
+const PRIVACY_VERSION = '2026-12-10';
+const TERMS_VERSION = '2026-12-10';
 const SESSION_TTL = 7 * 24 * 3600;          // 秒
 const MFA_TTL = 8 * 3600;                   // 管理操作の再認証間隔
 const STATE_TTL = 600;                      // ログイン開始〜戻りの猶予
@@ -50,13 +50,21 @@ export default {
       env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now),
       env.DB.prepare('DELETE FROM rate WHERE window_start < ?').bind(now - 86400 * 2),
       env.DB.prepare('DELETE FROM webhook_events WHERE received_at < ?').bind(now - 86400 * 30),
+      // 保存期間（プライバシーポリシー第9項）
+      env.DB.prepare("UPDATE submissions SET target_enc=NULL, body_enc=NULL, desired_enc=NULL, translation_enc=NULL, memo_enc=NULL, member_id=NULL WHERE created_at < ? AND body_enc IS NOT NULL").bind(ago(365 * 3)),
+      env.DB.prepare('DELETE FROM contacts WHERE created_at < ?').bind(ago(365)),
+      env.DB.prepare('DELETE FROM audit_logs WHERE at < ?').bind(ago(365)),
     ]);
+    // 退会申請から30日たったものは自動で完了（投稿は会員との紐付けだけ外す）
+    const due = (await env.DB.prepare("SELECT * FROM privacy_requests WHERE status='requested' AND requested_at < ?").bind(ago(30)).all()).results;
+    for (const r of due) { await eraseMember(env, r, false); await audit(env, 'system', 'privacy.auto_complete', r.id); }
   },
 };
 
 class HttpError extends Error { constructor(status, code) { super(code); this.status = status; this.code = code; } }
 const fail = (s, c) => { throw new HttpError(s, c); };
 const nowSec = () => Math.floor(Date.now() / 1000);
+const ago = days => new Date(Date.now() - days * 86400000).toISOString();
 const iso = () => new Date().toISOString();
 
 function json(o, status = 200) {
@@ -280,6 +288,7 @@ async function saveProfile(req, env, s) {
   const affs = rawAffs.map(a => ({ employer: str(a && a.employer, 100), municipality: str(a && a.municipality, 40), occupation: str(a && a.occupation, 60) })).filter(a => a.employer || a.municipality || a.occupation);
   if (affs.some(a => !a.employer || !a.municipality || !a.occupation)) fail(400, 'work_required');
   if (v.work_status === 'employed' && !affs.length) fail(400, 'work_required');
+  if (v.age_band === '10s' && !b.minor_ok) fail(400, 'minor_consent');
   const isNerima = x => x === '練馬区' || /nerima/i.test(x);
   if (v.live_nerima && !isNerima(v.municipality)) fail(400, 'residence_mismatch');
   if (v.work_nerima && affs.length && !affs.some(a => isNerima(a.municipality))) fail(400, 'work_mismatch');
@@ -298,6 +307,19 @@ async function saveProfile(req, env, s) {
   if (b.agree_privacy && b.agree_terms) stmts.push(env.DB.prepare('INSERT INTO consents(member_id, privacy_version, terms_version, locale, accepted_at) VALUES(?,?,?,?,?)').bind(s.id, PRIVACY_VERSION, TERMS_VERSION, v.locale, iso()));
   await env.DB.batch(stmts);
   return json({ ok: true });
+}
+// 退会・削除の完了処理（管理画面から、または申請から30日で自動）
+async function eraseMember(env, r, deleteSubmissions) {
+  const DB = env.DB;
+  const st = [
+    DB.prepare("UPDATE members SET nickname=NULL, age_band=NULL, nationality=NULL, gender=NULL, prefecture=NULL, municipality=NULL, employer_enc=NULL, work_municipality=NULL, occupation=NULL, sub_hash=?, status='withdrawn', updated_at=? WHERE id=?").bind('deleted:' + r.member_id, iso(), r.member_id),
+    DB.prepare('DELETE FROM sessions WHERE member_id=?').bind(r.member_id),
+    DB.prepare('DELETE FROM profile_history WHERE member_id=?').bind(r.member_id),
+    DB.prepare("UPDATE privacy_requests SET status='done', completed_at=? WHERE id=?").bind(iso(), r.id),
+  ];
+  if (deleteSubmissions) st.push(DB.prepare('DELETE FROM submissions WHERE member_id=?').bind(r.member_id));
+  else st.push(DB.prepare('UPDATE submissions SET member_id=NULL WHERE member_id=?').bind(r.member_id));
+  await DB.batch(st);
 }
 function affsOf(plain, row) {   // 旧形式（勤務先1つの文字列）も読めるようにする
   if (!plain) return [];
@@ -535,15 +557,7 @@ async function admin(req, env, url, s) {
   if (res === 'privacy' && id && sub === 'complete' && M === 'POST') {
     const r = await one('SELECT * FROM privacy_requests WHERE id=?', id); if (!r) fail(404, 'not_found');
     const b = await body(req, 200);
-    const st = [
-      DB.prepare("UPDATE members SET nickname=NULL, age_band=NULL, nationality=NULL, gender=NULL, prefecture=NULL, municipality=NULL, employer_enc=NULL, work_municipality=NULL, occupation=NULL, sub_hash=?, status='withdrawn', updated_at=? WHERE id=?").bind('deleted:' + r.member_id, iso(), r.member_id),
-      DB.prepare('DELETE FROM sessions WHERE member_id=?').bind(r.member_id),
-      DB.prepare('DELETE FROM profile_history WHERE member_id=?').bind(r.member_id),
-      DB.prepare("UPDATE privacy_requests SET status='done', completed_at=? WHERE id=?").bind(iso(), id),
-    ];
-    if (b.delete_submissions) st.push(DB.prepare('DELETE FROM submissions WHERE member_id=?').bind(r.member_id));
-    else st.push(DB.prepare('UPDATE submissions SET member_id=NULL WHERE member_id=?').bind(r.member_id));
-    await DB.batch(st);
+    await eraseMember(env, r, !!b.delete_submissions);
     await audit(env, actor, 'privacy.complete', id);
     return json({ ok: true });
   }

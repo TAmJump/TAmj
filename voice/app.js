@@ -81,6 +81,7 @@
         '<div class="f">' + lbl('f_nickname', 1) + '<input type="text" name="nickname" maxlength="30" required value="' + esc(m.nickname) + '"></div>' +
         '<div class="grid2"><div class="f">' + lbl('f_age', 1) + '<select name="age_band" required><option value="">' + esc(t('select')) + '</option>' + ages.map(function (a) { return '<option value="' + a + '"' + (a === m.age_band ? ' selected' : '') + '>' + esc(t('age_' + a)) + '</option>'; }).join('') + '<option value="na"' + (m.age_band === 'na' ? ' selected' : '') + '>' + esc(t('na')) + '</option></select></div>' +
         '<div class="f">' + lbl('f_gender', 1) + '<select name="gender" required><option value="">' + esc(t('select')) + '</option>' + ['male', 'female', 'other'].map(function (g) { return '<option value="' + g + '"' + (g === m.gender ? ' selected' : '') + '>' + esc(t('g_' + g)) + '</option>'; }).join('') + '<option value="na"' + (m.gender === 'na' ? ' selected' : '') + '>' + esc(t('na')) + '</option></select></div></div>' +
+        '<div class="f agree" id="minorf"><label><input type="checkbox" name="minor_ok"' + (m.age_band === '10s' ? ' checked' : '') + '><span>' + esc(t('f_minor')) + '</span></label></div>' +
         '<div class="f">' + lbl('f_nationality', 1) + '<input type="text" name="nationality" maxlength="60" required list="nat" value="' + esc(m.nationality) + '"><datalist id="nat"><option value="日本"><option value="中国"><option value="韓国"><option value="ベトナム"><option value="フィリピン"><option value="ネパール"><option value="インドネシア"><option value="タイ"><option value="複数国籍"><option value="回答しない"></datalist></div>' +
         '<div class="grid2"><div class="f">' + lbl('f_pref', 1) + '<input type="text" name="prefecture" maxlength="20" required value="' + esc(m.prefecture || '東京都') + '"></div>' +
         '<div class="f">' + lbl('f_muni', 1) + '<input type="text" name="municipality" maxlength="40" required list="muni" value="' + esc(m.municipality) + '"><datalist id="muni"><option value="練馬区"></datalist></div></div>' +
@@ -110,12 +111,14 @@
       $('#affadd').onclick = function () { affs = readAffs(); if (affs.length < 3) affs.push({ employer: '', municipality: '', occupation: '' }); drawAffs(); };
       function syncWork() { var v = f.work_status.value; $('#workf').hidden = !(v === 'employed' || v === 'self' || v === 'student' || v === 'other'); }
       f.work_status.onchange = syncWork; syncWork();
+      function syncMinor() { $('#minorf').hidden = f.age_band.value !== '10s'; } f.age_band.onchange = syncMinor; syncMinor();
       f.onsubmit = function (ev) {
         ev.preventDefault();
-        var b = { nickname: f.nickname.value, age_band: f.age_band.value, gender: f.gender.value, nationality: f.nationality.value, prefecture: f.prefecture.value, municipality: f.municipality.value, live_nerima: f.live_nerima.checked, work_nerima: f.work_nerima.checked, work_status: f.work_status.value, affiliations: $('#workf').hidden ? [] : readAffs().filter(function (a) { return a.employer || a.municipality || a.occupation; }), locale: f.locale.value };
+        var b = { nickname: f.nickname.value, age_band: f.age_band.value, gender: f.gender.value, nationality: f.nationality.value, prefecture: f.prefecture.value, municipality: f.municipality.value, live_nerima: f.live_nerima.checked, work_nerima: f.work_nerima.checked, work_status: f.work_status.value, affiliations: $('#workf').hidden ? [] : readAffs().filter(function (a) { return a.employer || a.municipality || a.occupation; }), locale: f.locale.value, minor_ok: f.minor_ok.checked };
         if (first) { b.agree_privacy = f.agree_privacy.checked; b.agree_terms = f.agree_terms.checked; }
         var msg = $('#pmsg'); msg.className = 'msg';
         if (!b.nickname || !b.age_band || !b.gender || !b.nationality || !b.prefecture || !b.municipality || !b.work_status) { msg.className = 'msg err'; msg.textContent = t('e_required'); return; }
+        if (b.age_band === '10s' && !b.minor_ok) { msg.className = 'msg err'; msg.textContent = t('e_minor_consent'); return; }
         if (!b.live_nerima && !b.work_nerima) { msg.className = 'msg err'; msg.textContent = t('e_not_eligible'); return; }
         if (first && !(b.agree_privacy && b.agree_terms)) { msg.className = 'msg err'; msg.textContent = t('e_consent_required'); return; }
         api('/api/profile', { method: 'POST', body: b }).then(function () {
