@@ -202,7 +202,7 @@
   }
   function settings(P) {
     api('/settings').then(function (s) {
-      P.innerHTML = '<div class="box"><h2>受付</h2><p>現在：<b>' + (s.receipt_open ? '公開中（だれでも登録・投稿できます）' : '停止中（管理者とテスターのみ）') + '</b></p><p class="note">正式公開は、プライバシーポリシー・利用規約の確定後に。テスターは「会員」タブのチェックで指定できます（現在 ' + s.testers.length + '名）。</p><div class="acts"><button class="pill" id="tg" type="button">' + (s.receipt_open ? '受付を停止する' : '受付を開始する') + '</button></div></div>';
+      P.innerHTML = '<div class="box"><h2>受付</h2><p>現在：<b>' + (s.receipt_open ? '公開中（だれでも登録・投稿できます）' : '停止中（管理者とテスターのみ）') + '</b></p><p class="note">問題が起きたときは、ここで受付を停止できます。停止中に登録・投稿できるのは管理者とテスターだけです。テスターは「会員」タブのチェックで指定できます（現在 ' + s.testers.length + '名）。</p><div class="acts"><button class="pill" id="tg" type="button">' + (s.receipt_open ? '受付を停止する' : '受付を開始する') + '</button></div></div>';
       $('#tg').onclick = function () { if (!confirm(s.receipt_open ? '受付を停止しますか？' : '受付を開始しますか？だれでも登録・投稿できるようになります。')) return; api('/settings', { method: 'PATCH', body: { receipt_open: !s.receipt_open } }).then(function () { go('settings'); ok(); }).catch(fail); };
     }).catch(fail);
   }
