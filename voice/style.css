@@ -284,3 +284,29 @@ h2.hh span{display:block;font:700 13px var(--jp);color:var(--muted);margin-top:4
 .isref li{margin:4px 0}
 .isref a{color:var(--ink)}
 @media (max-width:860px){.ab-panel dl.is3{grid-template-columns:1fr}}
+
+/* issue links / NOW */
+.islink{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px;margin:0 0 22px;padding:14px;border:2px solid var(--o);background:#fff}
+.islink>b{width:100%;font:900 12px var(--en);letter-spacing:.14em;color:var(--o)}
+.islink a,.ab-now a{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);border:3px solid var(--ink);background:#fff;padding:12px 16px;box-shadow:5px 5px 0 var(--o);transition:transform .15s,box-shadow .15s}
+.islink a{flex:1 1 260px}
+.islink a:hover,.ab-now a:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--o)}
+.islink strong,.ab-now strong{font:900 19px var(--jp)}
+.islink span{font-size:13px;line-height:1.6}
+.islink i,.ab-now i{font:900 12px var(--en);font-style:normal;letter-spacing:.1em;color:var(--o);margin-top:auto}
+.islink i::after,.ab-now i::after{content:" →"}
+.ab-now{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.ab-now a{padding:20px 22px;gap:8px}
+.ab-now em{font:700 12px var(--jp);font-style:normal;border:2px solid var(--o);align-self:flex-start;padding:2px 10px}
+.ab-now strong{font-size:24px}
+.ab-now span{font-size:14px;line-height:1.85}
+@media (max-width:860px){.ab-now{grid-template-columns:1fr}}
+
+/* founder: full-width career, accordion below */
+.fd,.fd{grid-template-columns:1fr;gap:30px}
+.fd-pro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.fd-h2{margin:0 0 8px;font:900 13px var(--jp);color:var(--o);letter-spacing:.06em}
+.fd-cv li{display:block;padding:10px 0 10px 18px;font-size:15px;line-height:1.7;position:relative}
+.fd-cv li::before{content:"";position:absolute;left:0;top:19px;width:8px;height:8px;background:var(--o)}
+.fd-cv li:first-child{border-top:1px solid var(--line);padding-top:10px}
+@media (max-width:760px){.fd-pro{grid-template-columns:1fr;gap:18px}}
