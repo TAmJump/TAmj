@@ -267,3 +267,11 @@ h2.hh span{display:block;font:700 13px var(--jp);color:var(--muted);margin-top:4
 @media (max-width:860px){.fd{grid-template-columns:1fr}.fd-stance{grid-template-columns:1fr}}
 @media (max-width:560px){.fd-grid{grid-template-columns:1fr}}
 .vcard>.vtext+.vex{margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+
+.fd{grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr)}
+.fd-seen .ab-msg details p{font-size:14.5px}
+.fd-st{margin-top:28px}
+.fd-st summary::before{content:"";display:inline-block;width:6px;height:22px;background:var(--o);margin-right:12px;vertical-align:-4px}
+.fd-st summary{justify-content:flex-start}
+.fd-st summary::after{margin-left:auto}
+.fd-cv li:first-child{border-top:0;padding-top:0}
