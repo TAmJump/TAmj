@@ -18,7 +18,7 @@
     }
     return 'ja';
   }
-  var LANG = pickLang();
+  var LANG = PAGE === 'admin' ? 'ja' : pickLang();   // 管理画面は運営者専用のため日本語固定
   function t(k) { return (D[LANG] && D[LANG][k]) || D.ja[k] || k; }
   function setLang(l) { LANG = l; try { localStorage.setItem('evm-lang', l); } catch (e) {} document.documentElement.lang = l; render(); }
 
@@ -46,9 +46,10 @@
   function header() {
     var opts = LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === LANG ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('');
     var logged = !!token();
+    if (PAGE === 'admin') { $('#tools').innerHTML = logged ? '<button class="pill sm ghost" id="logout" type="button">' + esc(t('logout')) + '</button>' : ''; } else
     $('#tools').innerHTML = '<label class="sr" for="lang" style="position:absolute;left:-999px">' + esc(t('lang')) + '</label><select id="lang" aria-label="' + esc(t('lang')) + '">' + opts + '</select>' +
       (logged ? '<button class="pill sm ghost" id="logout" type="button">' + esc(t('logout')) + '</button>' : '');
-    $('#lang').onchange = function () { setLang(this.value); };
+    if ($('#lang')) $('#lang').onchange = function () { setLang(this.value); };
     if (logged) $('#logout').onclick = function () { api('/api/logout', { method: 'POST', body: {} }).catch(function () {}).then(function () { clearToken(); render(); }); };
     var items = [['submit', 'VOICE', 'nav_voice'], ['report', 'REPORT', 'nav_report'], ['activity', 'ACTIVITY', 'nav_activity'], ['profile', 'PROFILE', 'nav_profile'], ['contact', 'CONTACT', 'nav_contact']];
     $('#subnav').innerHTML = '<a href="' + BASE + '">TOP<span>' + esc(t('nav_top')) + '</span></a>' + items.map(function (x) { return '<a href="' + BASE + x[0] + '/"' + (x[0] === PAGE ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '<span>' + esc(t(x[2])) + '</span></a>'; }).join('');
