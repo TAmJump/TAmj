@@ -266,3 +266,4 @@ h2.hh span{display:block;font:700 13px var(--jp);color:var(--muted);margin-top:4
 .fd-stance b{display:block;font-size:16px}
 @media (max-width:860px){.fd{grid-template-columns:1fr}.fd-stance{grid-template-columns:1fr}}
 @media (max-width:560px){.fd-grid{grid-template-columns:1fr}}
+.vcard>.vtext+.vex{margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}

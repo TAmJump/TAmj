@@ -14,7 +14,7 @@
     document.getElementById('vlist').innerHTML = V.filter(function (v) { return !cur || v.lang === cur; }).map(function (v) {
       return '<article class="vcard"><p class="vmeta"><b>' + esc(v.lname) + '</b><span>' + esc(v.cat) + '</span></p>' +
         '<p class="vtext" lang="' + v.lang + '">' + esc(v.text) + '</p>' +
-        '<details><summary>日本語訳</summary><p lang="ja">' + esc(v.ja) + '</p></details>' +
+        (v.lang === 'ja' || !v.ja ? '' : '<details><summary>日本語訳</summary><p lang="ja">' + esc(v.ja) + '</p></details>') +
         '<p class="vex">投稿例（架空）／ Illustrative example</p></article>';
     }).join('');
   }
