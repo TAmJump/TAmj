@@ -63,6 +63,28 @@
   var OCC = '<datalist id="occ">' + '<option value="経営者・役員"><option value="管理職・責任者"><option value="事業責任者"><option value="会社員（事務）"><option value="会社員（営業）"><option value="会社員（技術・IT）"><option value="公務員"><option value="医師"><option value="歯科医師"><option value="看護師"><option value="准看護師"><option value="薬剤師"><option value="救急救命士"><option value="リハビリ職（PT・OT・ST）"><option value="介護職"><option value="ケアマネジャー"><option value="相談員・ソーシャルワーカー"><option value="医療事務"><option value="保育士・教員"><option value="士業（弁護士・税理士など）"><option value="販売・接客"><option value="飲食"><option value="製造"><option value="建設"><option value="運輸・物流"><option value="清掃・警備"><option value="自営業"><option value="パート・アルバイト"><option value="学生"><option value="その他">' + '</datalist>';
   var FIELD = { nickname: 'f_nickname', age_band: 'f_age', gender: 'f_gender', nationality: 'f_nationality', prefecture: 'f_pref', municipality: 'f_muni', live_nerima: 'f_elig', work_nerima: 'f_elig', work_status: 'f_ws', affiliations: 'f_aff', locale: 'f_locale' };
   function fmtDate(s, time) { if (!s) return '—'; var d = new Date(s); if (isNaN(d)) return s; var p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + (time ? ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) : ''); }
+  var CAT_KEYS = ['medical', 'care', 'work', 'beauty', 'build', 'trade', 'intl', 'consumer', 'edu', 'community', 'digital', 'finance', 'idea', 'other'];
+  var CAT_ICON = {
+    medical: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+    care: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    work: '<rect x="3" y="7" width="18" height="13" rx="1"/><path d="M9 7V4h6v3M3 12h18"/>',
+    beauty: '<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.2 16 18 3M15.8 16 6 3"/>',
+    build: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M18 5l2 2"/>',
+    trade: '<path d="M6 3l6 8 6-8M12 11v10M7 13h10M7 17h10"/>',
+    intl: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+    consumer: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    edu: '<path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/>',
+    community: '<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    digital: '<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/>',
+    finance: '<path d="M3 10 12 4l9 6M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/>',
+    idea: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    other: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+  };
+  function catGrid(cur) {
+    return '<div class="catgrid" role="radiogroup">' + CAT_KEYS.map(function (k) {
+      return '<label><input type="radio" name="category" value="' + k + '"' + (k === cur ? ' checked' : '') + ' required><span><svg viewBox="0 0 24 24" aria-hidden="true">' + CAT_ICON[k] + '</svg><b>' + esc(t('cat_' + k)) + '</b></span></label>';
+    }).join('') + '</div>';
+  }
   function opt(list, prefix, cur) { return '<option value="">' + esc(t('select')) + '</option>' + list.map(function (v) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + esc(t(prefix + v)) + '</option>'; }).join(''); }
   function seg(name, list, prefix, cur) { return '<div class="seg" role="radiogroup">' + list.map(function (v) { return '<label><input type="radio" name="' + name + '" value="' + v + '"' + (v === cur ? ' checked' : '') + ' required><span>' + esc(t(prefix + v)) + '</span></label>'; }).join('') + '</div>'; }
   function lbl(k, req) { return '<label class="t" ><span>' + esc(t(k)) + '</span><i class="' + (req ? 'r' : '') + '">' + esc(t(req ? 'req' : 'opt')) + '</i></label>'; }
@@ -149,9 +171,11 @@
     var d = draft || { category: '', kind: '', title: '', target: '', body: '', desired: '', external_use_consent: false };
     var theme = ''; try { theme = (new URLSearchParams(location.search).get('theme') || '').slice(0, 120); } catch (e) {}
     if (!draft && theme) d.target = theme;
+    var qc = ''; try { qc = new URLSearchParams(location.search).get('cat') || ''; } catch (e) {}
+    if (!draft && CAT_KEYS.indexOf(qc) >= 0) d.category = qc;
     app().innerHTML = '<p class="lead">' + esc(t('v_intro')) + '</p><p class="warn">' + esc(t('warn_pii')) + '</p>' + (theme ? '<p class="themebar">CASES：' + esc(theme) + '</p>' : '') +
       '<form id="sf" novalidate>' +
-      '<div class="f">' + lbl('f_cat', 1) + seg('category', ['company', 'medical', 'care', 'other'], 'cat_', d.category) + '</div>' +
+      '<div class="f">' + lbl('f_cat', 1) + catGrid(d.category) + '</div>' +
       '<div class="f">' + lbl('f_kind', 1) + seg('kind', ['opinion', 'proposal', 'good'], 'k_', d.kind) + '</div>' +
       '<div class="f">' + lbl('f_ttl', 1) + '<input type="text" name="title" maxlength="80" required value="' + esc(d.title) + '"></div>' +
       '<div class="f">' + lbl('f_target', 0) + '<input type="text" name="target" maxlength="120" value="' + esc(d.target) + '"></div>' +

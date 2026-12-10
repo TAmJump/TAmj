@@ -17,6 +17,7 @@
     '金融・不動産': '<path d="M3 10 12 4l9 6M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/>',
     '良い取り組み・提案': '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'
   };
+  var CATKEY = { '医療・救急': 'medical', '介護・福祉': 'care', '雇用・職場': 'work', '理美容・サービス': 'beauty', '建築・鍵・設備': 'build', '企業取引・倒産': 'trade', '外国人・国際': 'intl', '生活・消費者': 'consumer', '教育・子育て': 'edu', '交通・地域環境': 'community', 'デジタル・情報': 'digital', '金融・不動産': 'finance', '良い取り組み・提案': 'idea' };
   function svg(cat) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICON[cat] || '') + '</svg>'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var $ = function (s) { return document.querySelector(s); };
@@ -49,7 +50,7 @@
     $('#cdbody').innerHTML = '<p class="cdcat">' + svg(x.cat) + x.id + '｜' + esc(x.cat) + '</p><h2>' + esc(x.title) + '</h2>' +
       '<p class="cdnote">窓口開設前の事例。個人・企業・地域が特定されないよう整理しています。</p>' +
       '<dl><div><dt>確認すること・したこと</dt><dd>' + esc(x.check) + '</dd></div><div><dt>改善策の候補</dt><dd>' + esc(x.action) + '</dd></div><div><dt>効果の測り方</dt><dd>' + esc(x.metric) + '</dd></div></dl>' +
-      '<div class="acts"><a class="pill" href="../submit/?theme=' + encodeURIComponent(theme) + '">同じような声を送る</a><button type="button" class="pill ghost" id="cdshare">リンクをコピー</button></div>';
+      '<div class="acts"><a class="pill" href="../submit/?theme=' + encodeURIComponent(theme) + '&amp;cat=' + (CATKEY[x.cat] || 'other') + '">同じような声を送る</a><button type="button" class="pill ghost" id="cdshare">リンクをコピー</button></div>';
     try { history.replaceState(null, '', '?case=' + x.id); } catch (e) {}
     $('#cdshare').onclick = function () { var u = location.origin + location.pathname + '?case=' + x.id; var b = this; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b.textContent = 'コピーしました'; }).catch(function () { b.textContent = u; }); };
     var d = $('#cdlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');

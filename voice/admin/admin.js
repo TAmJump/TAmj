@@ -12,7 +12,7 @@
 
   var L = {
     status: { received: '受付', reviewing: '確認中', classified: '分類済', proposal_review: '提案検討', proposed: '提案済', awaiting: '回答待ち', improved: '改善確認', closed: '終了', rejected: '対象外', hold: '保留' },
-    category: { company: '会社・職場', medical: '医療', care: '介護', other: 'その他' },
+    category: { medical: '医療・救急', care: '介護・福祉', work: '雇用・職場', beauty: '理美容・サービス', build: '建築・鍵・設備', trade: '企業取引・倒産', intl: '外国人・国際', consumer: '生活・消費者', edu: '教育・子育て', community: '交通・地域環境', digital: 'デジタル・情報', finance: '金融・不動産', idea: '良い取り組み・提案', other: 'その他', company: '会社・職場（旧分類）' },
     kind: { opinion: '意見', proposal: '提案', good: '良かったこと' },
     priority: { low: '低', normal: '通常', high: '重要' },
     pstatus: { draft: '下書き', approved: '本人承認済', sent: '送付済', answered: '回答あり', improved: '改善確認', closed: '終了' },

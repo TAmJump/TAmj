@@ -10,7 +10,7 @@ const MFA_TTL = 8 * 3600;                   // 管理操作の再認証間隔
 const STATE_TTL = 600;                      // ログイン開始〜戻りの猶予
 const COOKIE = '__Host-evm';                // HttpOnly・Secure・SameSite=Lax のセッションCookie
 
-const CATEGORIES = ['company', 'medical', 'care', 'other'];
+const CATEGORIES = ['medical', 'care', 'work', 'beauty', 'build', 'trade', 'intl', 'consumer', 'edu', 'community', 'digital', 'finance', 'idea', 'other', 'company'];   // company は旧分類（互換用）
 const KINDS = ['opinion', 'proposal', 'good'];
 const SUB_STATUS = ['received', 'reviewing', 'classified', 'proposal_review', 'proposed', 'awaiting', 'improved', 'closed', 'rejected', 'hold'];
 const PUBLIC_STATUS = { received: 'received', reviewing: 'reviewing', classified: 'reviewing', proposal_review: 'reviewing', proposed: 'proposed', awaiting: 'proposed', improved: 'improved', closed: 'closed', rejected: 'closed', hold: 'reviewing' };
