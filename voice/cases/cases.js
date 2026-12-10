@@ -1,4 +1,4 @@
-/* CASES — 調査テーマのカタログ（検索・分野・詳細・共有） */
+/* CASES — 窓口開設前の事例カタログ（検索・分野・詳細・共有） */
 (function () {
   'use strict';
   var DATA = window.EVM_CASES || [], CATS = window.EVM_CASE_CATS || [];
@@ -35,10 +35,10 @@
   }
   function list() {
     var l = filtered();
-    $('#ccount').textContent = l.length + ' / ' + DATA.length + ' テーマ（実際の投稿数ではありません）';
+    $('#ccount').textContent = l.length + ' / ' + DATA.length + ' 件（窓口開設前の事例）';
     $('#cgrid').innerHTML = l.slice(0, shown).map(function (x) {
       return '<button type="button" class="ccard" data-id="' + x.id + '"><span class="cic">' + svg(x.cat) + '</span><span class="ctx"><small>' + x.id + '｜' + esc(x.cat) + '</small><b>' + esc(x.title) + '</b></span></button>';
-    }).join('') || '<p class="empty">該当するテーマはありません。</p>';
+    }).join('') || '<p class="empty">該当する事例はありません。</p>';
     $('#cmore').hidden = l.length <= shown;
     $('#cgrid').querySelectorAll('.ccard').forEach(function (b) { b.onclick = function () { open(b.getAttribute('data-id')); }; });
   }
@@ -47,9 +47,9 @@
     last = document.activeElement;
     var theme = x.id + ' ' + x.title;
     $('#cdbody').innerHTML = '<p class="cdcat">' + svg(x.cat) + x.id + '｜' + esc(x.cat) + '</p><h2>' + esc(x.title) + '</h2>' +
-      '<p class="cdnote">調査テーマの例です。実際に受け取った投稿や、確認済みの事実ではありません。</p>' +
-      '<dl><div><dt>確認すること</dt><dd>' + esc(x.check) + '</dd></div><div><dt>改善策の候補</dt><dd>' + esc(x.action) + '</dd></div><div><dt>効果の測り方</dt><dd>' + esc(x.metric) + '</dd></div></dl>' +
-      '<div class="acts"><a class="pill" href="../submit/?theme=' + encodeURIComponent(theme) + '">このテーマで声を送る</a><button type="button" class="pill ghost" id="cdshare">リンクをコピー</button></div>';
+      '<p class="cdnote">窓口開設前の事例。個人・企業・地域が特定されないよう整理しています。</p>' +
+      '<dl><div><dt>確認すること・したこと</dt><dd>' + esc(x.check) + '</dd></div><div><dt>改善策の候補</dt><dd>' + esc(x.action) + '</dd></div><div><dt>効果の測り方</dt><dd>' + esc(x.metric) + '</dd></div></dl>' +
+      '<div class="acts"><a class="pill" href="../submit/?theme=' + encodeURIComponent(theme) + '">同じような声を送る</a><button type="button" class="pill ghost" id="cdshare">リンクをコピー</button></div>';
     try { history.replaceState(null, '', '?case=' + x.id); } catch (e) {}
     $('#cdshare').onclick = function () { var u = location.origin + location.pathname + '?case=' + x.id; var b = this; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b.textContent = 'コピーしました'; }).catch(function () { b.textContent = u; }); };
     var d = $('#cdlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
