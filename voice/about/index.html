@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://voice-api.115en.com; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ABOUT | EVERY VOICE MATTERS.</title>
+<meta name="description" content="EVERY VOICE MATTERS. 設立背景・目的・2027年の目標・運営者">
+<meta name="evm-base" content="../">
+<meta name="theme-color" content="#ff4900">
+<link rel="icon" href="../img/mouth.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-page="about">
+<header><div class="bar"><a class="brand" href="../"><img src="../img/mouth.png" alt="" width="614" height="422"><span>EVERY VOICE <b>MATTERS.</b></span></a><div class="tools" id="tools"></div></div></header>
+<nav class="sub" aria-label="menu"><div class="row" id="subnav"></div></nav>
+<section class="phero"><div class="inner"><p class="eye">EVERY VOICE MATTERS.</p><h1>ABOU<b>T</b></h1><p class="ja">設立背景・目的・ゴール</p></div></section>
+<svg class="pulse" viewBox="0 0 1200 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22H520l14-16 16 32 14-26 10 10H1200" fill="none" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+<main><div class="inner">
+<p class="note" id="langnote" hidden></p>
+<div id="app" class="wide"><div class="prev">公開前プレビューです。運営責任者の承認後に、トップページからリンクします。</div>
+
+<section class="ab-purpose">
+  <p class="ab-eye">PURPOSE</p>
+  <h2>声を集めることではなく、<br><em>社会の仕組みを改善すること。</em></h2>
+  <p>練馬区に住む人・働く人の声から課題を見つけ、事実を確かめ、改善を提案し、その結果まで公開する。業種・雇用形態・国籍・性別・障害の有無で、声の価値を分けない。</p>
+  <ul class="ab-stance">
+    <li><b>独立</b>個人運営。GMS・慈誠会・練馬区の公式窓口ではない</li>
+    <li><b>検証</b>事実を確認し、相手にも説明の機会を設ける</li>
+    <li><b>公開</b>何を調べ、何を提案し、何が変わったかを報告</li>
+  </ul>
+</section>
+
+<section class="ab-sec">
+  <div class="ab-h"><h2>GOAL 2027</h2><p>2027年の目標値。実績ではない。達成状況は月次・年次レポートで公開する。</p></div>
+  <div class="ab-goal">
+    <div><b>100</b><span>面談</span></div>
+    <div><b>500</b><span>集める声</span></div>
+    <div><b>30</b><span>改善提案</span></div>
+    <div><b>10</b><span>改善の実現</span></div>
+    <div><b>12</b><span>月次レポート</span></div>
+    <div><b>1</b><span>年次レポート</span></div>
+  </div>
+  <p class="ab-small">会員数は公開しない。実績がない段階では、ゼロのまま表示するか「活動準備中」と明示する。架空の実績や声は載せない。</p>
+</section>
+
+<section class="ab-sec">
+  <div class="ab-h"><h2>PROCESS</h2><p>声を受けてから、改善の結果を公開するまで。</p></div>
+  <ol class="ab-flow">
+    <li><b>01</b>受付</li><li><b>02</b>分類</li><li><b>03</b>事実確認</li><li><b>04</b>相手への照会</li><li><b>05</b>提案</li><li><b>06</b>協議</li><li><b>07</b>実施</li><li><b>08</b>効果検証</li><li><b>09</b>公開</li>
+  </ol>
+  <p class="ab-small">投稿の原文や登録情報を、企業・法人へ自動で渡すことはない。投稿者が特定される組み合わせは公開前に取り除く。異議・訂正・削除の依頼はお問い合わせから受け付ける。</p>
+</section>
+
+<section class="ab-sec">
+  <div class="ab-h"><h2>ISSUES</h2><p>実際に取り組む社会課題。テーマを選ぶと、問題の構造と改善の方向が表示される。</p></div>
+  <div class="ab-tabs" id="issuetabs" role="tablist"></div>
+  <div class="ab-panel" id="issuepanel" role="tabpanel" aria-live="polite"></div>
+</section>
+
+<section class="ab-sec">
+  <div class="ab-h"><h2>FOUNDER</h2><p>設立・運営責任者 OSHITA JIN の経歴と考え方。</p></div>
+  <div class="ab-rec">
+    <div><b>約20<small>年</small></b><span>医療・救急・介護・福祉の実務と経営</span></div>
+    <div><b>23<small>棟</small></b><span>介護施設の開発（1,500床以上）</span></div>
+    <div><b>33<small>ヶ所</small></b><span>介護事業所の開発</span></div>
+    <div><b>3<small>棟</small></b><span>医療施設の開発</span></div>
+    <div><b>9<small>社</small></b><span>M&amp;A（デューデリジェンスから統合まで）</span></div>
+    <div><b>6<small>以上</small></b><span>自社開発のサービス・サイト</span></div>
+  </div>
+  <div class="ab-msg" id="founder">
+    <details open><summary>経営に携わり、見えてきたこと</summary><p>医療・救急・介護・福祉の分野で仕事をしてきた。現在はGMSで事業戦略に携わり、慈誠会の経営改善にも関わっている。医療は患者を中心に考えるべきだが、各法人には雇用、病床稼働、資金繰りという経営上の事情がある。結果として紹介や転院が法人内に偏り、地域全体で患者が循環しないことがある。経営を否定するのではなく、地域で連携する方が患者にも経営にも利益がある仕組みを設計したい。</p></details>
+    <details><summary>救急は受け入れた後も重要</summary><p>救急車の台数を増やすだけでは解決しない。急性期の治療を終えた患者が次の病院や在宅へ移れなければ、次の救急患者を受け入れる病床が足りなくなる。下り搬送、夜間休日の調整、医師・看護師・救命士の分担、訪問看護への接続を一つの流れとして見直す。受入件数、調整時間、患者の安全、経営への影響まで検証する。</p></details>
+    <details><summary>身元保証の問題</summary><p>身寄りがないことだけを理由とする入院拒否は認められないとされる一方、現場には医療費、緊急連絡、退院先、死後の対応といった実務上の不安がある。保証人を付けるサービスを売るだけでは根本的な解決にならない。必要な役割を分け、医療・介護・法律の専門職が担える体制をつくり、保証人の有無が医療への障壁にならない環境を目指す。</p></details>
+    <details><summary>へき地と海外</summary><p>北海道のへき地医療を考える中で、救急指定と実際の稼働は同じではないことに関心を持った。建物があっても人材がいなければ機能しない。海外での救急活動からも、制度や人材の活かし方は国ごとに違うと感じている。米国の地域活動型救急救命士などを研究し、日本の制度・法令・保険に合わせて、地域に必要な役割を設計し直したい。</p></details>
+    <details><summary>医療だけの話ではない</summary><p>専門は医療・救急・福祉だが、社会にはそれ以外にも数多くの問題がある。理美容業界の長時間労働、残業代、閉店後の練習会。建築や鍵の業界では、卸・協会・代理店といった取引の仕組みが、新規参入や仕入れの選択肢にどう影響するのか。現場で働く人や小規模事業者から直接話を聞き、事実を確かめ、改善できる点を見つけたい。</p></details>
+    <details><summary>経営者として、失敗から知ったこと</summary><p>事業の行き詰まりから倒産に至る過程で、売掛金の未払い、支払の催促、取引先の倒産、保証金の返還が進まない問題、国境を越える取引の難しさに直面した経験がある。契約上の相手と、実際に資金を持つ相手が違うこともある。支払いが一件止まるだけで、別の会社や従業員、サービスの利用者にまで影響が広がる。失敗を隠さず、契約の透明性、支払期日の管理、早めの相談、事業承継時の整理といった改善につなげたい。</p></details>
+    <details><summary>誰の声を聞きたいのか</summary><p>経営者の立場からは見えないことを、現場の職員が知っていることがある。逆に、職員や利用者が知らない制度上の制約を、経営側が抱えていることもある。国籍や人種、職種、雇用形態、役職で声の価値を決めない。不満だけでなく、現場の提案、他社の良い取り組み、海外の事例も聞きたい。知らない業界については、まず当事者に学ぶところから始める。</p></details>
+    <details><summary>なぜ練馬区なのか</summary><p>練馬区は生活と仕事の基盤で、病院、介護、在宅医療、企業などへ自ら足を運び、話を聞き、改善提案後の経過まで確かめられる地域。全国に窓口を広げることから始めるのではなく、一つの地域で実際に何が変えられるかを検証する。機能した仕組みは、板橋区など他の地域、将来は国内外へ広げたい。</p></details>
+    <details><summary>経済と社会課題</summary><p>社会貢献を寄付や善意だけに頼らせず、事業が続き、人材に適切な報酬が支払われ、社会的費用が減るモデルを検証したい。投資1に対して社会的費用2以上を減らすことを目標に置く。ただし、これは達成済みの実績ではない。費用を負担する主体と便益を受ける主体が違う場合も含め、実測で判断する。</p></details>
+    <details><summary>この窓口の役割</summary><p>ここは企業を批判するための掲示板でも、GMSや慈誠会の公式窓口でもない。個人として独立して運営し、声を受け、事実を確かめ、相手にも説明の機会を設け、改善策を提案する。自分が関わる企業に対する声も排除しない。個別の解決や結果は保証できないが、何を調べ、何を提案し、何が変わったのかを公開できる形で報告する。</p></details>
+  </div>
+  <p class="ab-sign">設立・運営責任者　OSHITA JIN<br><span>EVERY VOICE MATTERS. — by 115en</span></p>
+</section>
+
+<section class="ab-sec">
+  <div class="ab-h"><h2>RELATION</h2><p>現在の事業と、この窓口の関係。</p></div>
+  <div class="ab-rel">
+    <div class="r-top"><b>EVERY VOICE MATTERS.</b><span>独立窓口｜声・調査・分析・提言</span></div>
+    <div class="r-arrow" aria-hidden="true"></div>
+    <div class="r-mid">
+      <div><b>GMS</b><span>身元保証・生活支援、訪問看護支援、医療DX、海外事業</span></div>
+      <div><b>慈誠会</b><span>経営改善、救急・下り搬送、訪問看護、地域医療連携</span></div>
+      <div><b>その他の企業・専門職</b><span>理美容、建築、卸、雇用、国際取引、消費者、教育など</span></div>
+    </div>
+    <div class="r-arrow" aria-hidden="true"></div>
+    <div class="r-step">任意の協議・改善提案・実証（必要な承諾を取得）</div>
+    <div class="r-arrow" aria-hidden="true"></div>
+    <div class="r-top"><b>成果の検証と公開</b><span>練馬区から他の地域へ</span></div>
+  </div>
+  <p class="ab-small">矢印は設立者の活動・提案の流れを表すもので、法人間の契約や共同事業、投稿データの共有を表すものではない。利害関係がある案件はその旨を明示し、必要に応じて第三者の確認を依頼する。</p>
+</section>
+
+<section class="ab-sec">
+  <div class="ab-h"><h2>METRICS</h2><p>公開する成果指標。対象・期間・分母を固定して比較する。</p></div>
+  <div class="ab-kpi">
+    <div><b>救急</b><span>受入率、不応需の理由、下り搬送数、転院調整時間</span></div>
+    <div><b>在宅・介護</b><span>再入院率、在宅復帰率、サービス開始までの待機日数</span></div>
+    <div><b>身元保証</b><span>保証人不在の受入調整件数・日数</span></div>
+    <div><b>職場</b><span>残業時間、精算額、研修時間、離職率</span></div>
+    <div><b>企業取引</b><span>支払遅延日数、未精算額、審査期間</span></div>
+    <div><b>国際・多様性</b><span>利用断念率、通訳対応率、説明の理解度</span></div>
+    <div><b>経済効果</b><span>増分投資、削減額、実施期間、便益の帰属</span></div>
+    <div><b>窓口の活動</b><span>調査数、面談数、提案数、実施・検証済み件数</span></div>
+  </div>
+</section>
+
+<section class="ab-cta">
+  <a class="pill" href="../cases/">CASES｜260の調査テーマを見る</a>
+  <a class="pill ghost" href="../submit/">VOICE｜声を送る</a>
+</section>
+</div>
+</div></main>
+<footer><p class="em" data-t="emergency">緊急の場合は119番・110番へ。この窓口は緊急対応をしていません。</p><div class="row"><nav><a href="../privacy.html" data-t="privacy">プライバシーポリシー</a><a href="../terms.html" data-t="terms">利用規約</a><a href="../contact/" data-t="nav_contact">お問い合わせ</a><a href="../admin/" data-t="nav_admin">管理者ログイン</a></nav><small>EVERY VOICE MATTERS. by 115en</small></div></footer>
+<script src="../i18n.js"></script>
+<script src="../app.js"></script>
+<script src="about.js"></script>
+</body>
+</html>

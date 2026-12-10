@@ -147,7 +147,9 @@
   }
   function form() {
     var d = draft || { category: '', kind: '', title: '', target: '', body: '', desired: '', external_use_consent: false };
-    app().innerHTML = '<p class="lead">' + esc(t('v_intro')) + '</p><p class="warn">' + esc(t('warn_pii')) + '</p>' +
+    var theme = ''; try { theme = (new URLSearchParams(location.search).get('theme') || '').slice(0, 120); } catch (e) {}
+    if (!draft && theme) d.target = theme;
+    app().innerHTML = '<p class="lead">' + esc(t('v_intro')) + '</p><p class="warn">' + esc(t('warn_pii')) + '</p>' + (theme ? '<p class="themebar">CASES：' + esc(theme) + '</p>' : '') +
       '<form id="sf" novalidate>' +
       '<div class="f">' + lbl('f_cat', 1) + seg('category', ['company', 'medical', 'care', 'other'], 'cat_', d.category) + '</div>' +
       '<div class="f">' + lbl('f_kind', 1) + seg('kind', ['opinion', 'proposal', 'good'], 'k_', d.kind) + '</div>' +
