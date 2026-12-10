@@ -92,6 +92,25 @@ header .inner{display:flex;justify-content:space-between;align-items:center;heig
   .fhow li{padding:12px 0}
 }
 
+/* purpose & goal */
+.gl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+.gl a{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border:3px solid var(--ink);padding:clamp(20px,3vw,32px);background:#fff;transition:transform .15s,box-shadow .15s}
+.gl a:hover{transform:translate(-3px,-3px);box-shadow:10px 10px 0 var(--o)}
+.gl small{font-family:var(--en);font-weight:900;font-size:13px;letter-spacing:.24em;color:var(--o);margin-bottom:14px}
+.gl small i{font-style:normal;font-family:var(--jp);letter-spacing:.04em;color:var(--muted);font-weight:700;font-size:11.5px;margin-left:12px}
+.gl-goal{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start}
+.gl-goal small,.gl-goal em{grid-column:1/-1}
+.gl-n{font-weight:900;font-size:13px;padding:0 14px}
+.gl-n:first-of-type{padding-left:0}
+.gl-n+.gl-n{border-left:2px solid var(--ink)}
+.gl-n b{display:block;font:900 clamp(32px,4.2vw,56px)/1 var(--en);color:var(--o);margin-bottom:6px}
+.gl em{margin-top:auto;padding-top:22px;font-style:normal;font-weight:900;font-size:14px}
+.gl-cases{background:var(--o)!important}
+.gl-cases small{color:var(--ink)}
+.gl-cases>b{font:900 clamp(56px,8vw,104px)/.9 var(--en)}
+.gl-cases span{font-weight:700;font-size:13.5px;margin-top:10px}
+@media (max-width:760px){.gl{grid-template-columns:1fr}.gl-goal{grid-template-columns:repeat(2,minmax(0,1fr))}.gl-n:nth-of-type(3){border-left:0;padding-left:0}.gl-n:nth-of-type(odd){padding-left:0}.gl-n:nth-of-type(n+3){margin-top:16px}}
+
 /* about */
 .about .lead{font-weight:900;font-size:clamp(24px,3.4vw,44px);line-height:1.45;letter-spacing:-.01em;margin:0;max-width:20em}
 .about .lead em{font-style:normal;background:linear-gradient(transparent 62%,rgba(255,73,0,.35) 62%)}
@@ -217,6 +236,25 @@ footer small{font-family:var(--en);font-weight:700;font-size:11.5px;letter-spaci
         <div><b>02</b><strong>まとめる</strong><span>個人が特定できない形に整理し、分野ごとに課題をまとめる。</span></div>
         <div><b>03</b><strong>提案する</strong><span>企業・医療機関・介護事業所などへ、改善の提案として届ける。</span></div>
         <div><b>04</b><strong>報告する</strong><span>毎月のレポートで、集まった声と提案、その後の変化を公開。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec goal" id="goal">
+    <div class="inner">
+      <div class="head"><h2>PURPOSE<small>目的とゴール</small></h2><p>声を集めることではなく、社会の仕組みを改善すること。課題を見つけ、事実を確かめ、提案し、結果まで公開する。</p></div>
+      <div class="gl">
+        <a class="gl-goal" href="about/">
+          <small>GOAL 2027<i>目標値・実績ではない</i></small>
+          <span class="gl-n"><b>100</b>面談</span><span class="gl-n"><b>500</b>集める声</span><span class="gl-n"><b>30</b>改善提案</span><span class="gl-n"><b>10</b>改善の実現</span>
+          <em>ABOUT｜設立背景・目的・運営者 &rarr;</em>
+        </a>
+        <a class="gl-cases" href="cases/">
+          <small>CASES</small>
+          <b>260</b>
+          <span>医療・救急、介護・福祉、職場、理美容、建築、企業取引、国際、子育てなど13分野の調査テーマ</span>
+          <em>テーマを探す &rarr;</em>
+        </a>
       </div>
     </div>
   </section>

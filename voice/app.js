@@ -51,7 +51,7 @@
       (logged ? '<button class="pill sm ghost" id="logout" type="button">' + esc(t('logout')) + '</button>' : '');
     if ($('#lang')) $('#lang').onchange = function () { setLang(this.value); };
     if (logged) $('#logout').onclick = function () { api('/api/logout', { method: 'POST', body: {} }).catch(function () {}).then(function () { clearToken(); render(); }); };
-    var items = [['submit', 'VOICE', 'nav_voice'], ['report', 'REPORT', 'nav_report'], ['activity', 'ACTIVITY', 'nav_activity'], ['profile', 'PROFILE', 'nav_profile'], ['contact', 'CONTACT', 'nav_contact']];
+    var items = [['about', 'ABOUT', 'nav_about'], ['cases', 'CASES', 'nav_cases'], ['submit', 'VOICE', 'nav_voice'], ['report', 'REPORT', 'nav_report'], ['activity', 'ACTIVITY', 'nav_activity'], ['profile', 'PROFILE', 'nav_profile'], ['contact', 'CONTACT', 'nav_contact']];
     $('#subnav').innerHTML = '<a href="' + BASE + '">TOP<span>' + esc(t('nav_top')) + '</span></a>' + items.map(function (x) { return '<a href="' + BASE + x[0] + '/"' + (x[0] === PAGE ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '<span>' + esc(t(x[2])) + '</span></a>'; }).join('');
     document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
     var note = $('#langnote'); if (note) { var ln = (D[LANG] && D[LANG].lang_note) || ''; note.textContent = ln; note.hidden = LANG === 'ja' || !ln; }
