@@ -275,3 +275,12 @@ h2.hh span{display:block;font:700 13px var(--jp);color:var(--muted);margin-top:4
 .fd-st summary{justify-content:flex-start}
 .fd-st summary::after{margin-left:auto}
 .fd-cv li:first-child{border-top:0;padding-top:0}
+
+.ab-panel dl.is3{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.ab-panel dl.is3 dd{font-size:14.5px;line-height:1.9}
+.isref{margin-top:20px;padding-top:14px;border-top:2px solid var(--ink);font-size:13px}
+.isref b{font:900 12px var(--en);letter-spacing:.14em;color:var(--o)}
+.isref ul{margin:6px 0 0;padding-left:1.2em}
+.isref li{margin:4px 0}
+.isref a{color:var(--ink)}
+@media (max-width:860px){.ab-panel dl.is3{grid-template-columns:1fr}}
