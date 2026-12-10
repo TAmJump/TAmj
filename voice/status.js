@@ -1,1 +1,2 @@
 fetch("https://voice-api.115en.com/api/status").then(function(r){return r.json()}).then(function(j){if(j.open)document.getElementById("rstat").textContent="受付中"}).catch(function(){});
+var cb=document.getElementById("copyurl");if(cb)cb.onclick=function(){var u=document.getElementById("lineurl").textContent;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){cb.textContent="COPIED";cb.className="done";setTimeout(function(){cb.textContent="COPY";cb.className=""},1800)}).catch(function(){prompt("URL",u)})};
