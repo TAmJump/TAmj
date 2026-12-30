@@ -400,16 +400,17 @@
 <script>
 (function(){
   var K='allup_admin', d=document.getElementById('adminBox'), f=document.getElementById('adminKey'), er=document.getElementById('adminErr');
-  // 開く先は hikari.115en.com の管理画面に固定。英数字32文字の鍵だけを受け付ける
-  var pick=function(t){ var m=String(t||'').trim().match(/^(?:https:\/\/hikari\.115en\.com\/a\/)?([0-9a-f]{32})\/?$/); return m?m[1]:''; };
+  // 開く先は hikari.115en.com の管理画面に固定。管理画面のURL・登録リンク・鍵だけ、のどれを貼っても、中の英数字32文字を取り出す
+  var pick=function(t){ var m=String(t||'').toLowerCase().match(/(?:^|[^0-9a-z])([0-9a-f]{32})(?![0-9a-z])/); return m?m[1]:''; };
   var get=function(){ try{ return pick(localStorage.getItem(K)); }catch(e){ return ''; } }, set=function(k){ try{ localStorage.setItem(K,k); }catch(e){} };
   var go=function(k){ location.href='https://hikari.115en.com/a/'+k+'/'; };
   var open=function(){ var k=get(); if(k) return go(k); er.textContent=''; f.value=''; d.showModal(); f.focus(); };
   document.getElementById('adminLink').addEventListener('click',function(e){ e.preventDefault(); open(); });
   document.getElementById('adminNo').addEventListener('click',function(){ d.close(); });
-  document.getElementById('adminForm').addEventListener('submit',function(e){ e.preventDefault(); var k=pick(f.value); if(!k){ er.textContent='URLが正しくない。もう一度貼り付ける。'; return; } set(k); go(k); });
+  document.getElementById('adminForm').addEventListener('submit',function(e){ e.preventDefault(); var k=pick(f.value); if(!k){ er.textContent='URLを読み取れない。英数字32文字を含むURLを、最後まで貼り付ける。'; return; } set(k); go(k); });
   // 登録用リンク（#admin=鍵）を開いたら、端末に覚えさせてアドレス欄から鍵を消す
-  var h=location.hash.match(/^#admin=(.+)$/); if(h){ var k=pick(h[1]); history.replaceState(null,'',location.pathname); if(k){ set(k); go(k); } }
+  var reg=function(){ var h=location.hash.match(/^#admin=(.+)$/); if(!h) return; var k=pick(h[1]); history.replaceState(null,'',location.pathname); if(k){ set(k); go(k); } };
+  reg(); addEventListener('hashchange',reg);
 })();
 </script>
 <!-- 115en-nav -->
