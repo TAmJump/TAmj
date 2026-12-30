@@ -347,6 +347,7 @@
                     <h4 data-i18n="footer.support">Support</h4>
                     <a href="contact.html" data-i18n="footer.inquiry">お問合せ</a>
                     <a href="members/" data-i18n="footer.members">会員ページ</a>
+                    <a href="#admin" id="adminLink">ALLUP 管理者ログイン</a>
                 </div>
                 <div class="footer-col">
                     <h4 data-i18n="footer.legal">Legal</h4>
@@ -388,6 +389,29 @@
     </script>
     <script src="js/translations.js?v=20260928j"></script>
     <script src="js/lang.js?v=20260928j"></script>
+<!-- 管理者ログイン：行き先の鍵はこのファイルに書かない。登録した端末のブラウザだけが覚える -->
+<dialog id="adminBox" aria-labelledby="adminT" style="margin:auto;border:2px solid #111;padding:28px;width:min(420px,calc(100vw - 32px));font-family:var(--t-jp);color:#111">
+<form method="dialog" id="adminForm"><h2 id="adminT" style="margin:0 0 8px;font-size:22px">ALLUP 管理者ログイン</h2>
+<p style="margin:0 0 16px;font-size:14px;line-height:1.8">この端末は未登録。管理画面のURLを1度だけ貼り付ける。</p>
+<input id="adminKey" type="password" autocomplete="off" aria-label="管理画面のURL" style="width:100%;box-sizing:border-box;min-height:46px;padding:8px 12px;border:1px solid #111;font:inherit">
+<p id="adminErr" role="alert" style="margin:8px 0 0;min-height:1.6em;font-size:14px;color:#C8161D"></p>
+<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px"><button type="button" id="adminNo" style="min-height:44px;padding:8px 18px;border:1px solid #111;background:#fff;font:inherit;cursor:pointer">閉じる</button><button style="min-height:44px;padding:8px 18px;border:0;background:#111;color:#fff;font:inherit;font-weight:700;cursor:pointer">登録して開く</button></div></form>
+</dialog>
+<script>
+(function(){
+  var K='allup_admin', d=document.getElementById('adminBox'), f=document.getElementById('adminKey'), er=document.getElementById('adminErr');
+  // 開く先は hikari.115en.com の管理画面に固定。英数字32文字の鍵だけを受け付ける
+  var pick=function(t){ var m=String(t||'').trim().match(/^(?:https:\/\/hikari\.115en\.com\/a\/)?([0-9a-f]{32})\/?$/); return m?m[1]:''; };
+  var get=function(){ try{ return pick(localStorage.getItem(K)); }catch(e){ return ''; } }, set=function(k){ try{ localStorage.setItem(K,k); }catch(e){} };
+  var go=function(k){ location.href='https://hikari.115en.com/a/'+k+'/'; };
+  var open=function(){ var k=get(); if(k) return go(k); er.textContent=''; f.value=''; d.showModal(); f.focus(); };
+  document.getElementById('adminLink').addEventListener('click',function(e){ e.preventDefault(); open(); });
+  document.getElementById('adminNo').addEventListener('click',function(){ d.close(); });
+  document.getElementById('adminForm').addEventListener('submit',function(e){ e.preventDefault(); var k=pick(f.value); if(!k){ er.textContent='URLが正しくない。もう一度貼り付ける。'; return; } set(k); go(k); });
+  // 登録用リンク（#admin=鍵）を開いたら、端末に覚えさせてアドレス欄から鍵を消す
+  var h=location.hash.match(/^#admin=(.+)$/); if(h){ var k=pick(h[1]); history.replaceState(null,'',location.pathname); if(k){ set(k); go(k); } }
+})();
+</script>
 <!-- 115en-nav -->
 <nav aria-label="グループナビ" style="position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:9998;display:flex;gap:6px;font:700 11.5px/1 'Archivo','Helvetica Neue',Arial,sans-serif;letter-spacing:.08em">
 <a href="https://115en.com/#enter" onclick="if(history.length>1&&document.referrer){event.preventDefault();history.back();}" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;background:#fff;color:#111;border:1px solid #111;border-radius:999px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.08)">&larr; 戻る</a>
